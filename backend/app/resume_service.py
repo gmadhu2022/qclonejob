@@ -142,6 +142,65 @@ def inspect_institute_upload(file_bytes: bytes, institute: models.Institute,
     return process_institute_upload(file_bytes, institute, db, dry_run=True)
 
 
+# Columns every uploaded sheet must carry (the rest of the template is optional).
+REQUIRED_TEMPLATE_HEADERS = ["First Name", "Last Name", "Email", "Phone"]
+
+MALFORMED_FILE = ("Malformed records — the uploaded file does not match the JobBay "
+                  "student upload template.")
+
+
+def _read_sheet(file_bytes: bytes) -> pd.DataFrame:
+    """Read an .xlsx/.xls/.csv upload with every cell as text.
+
+    dtype=str keeps a mobile number as "9876543210" instead of the float
+    9876543210.0 and stops pandas guessing at dates and percentages.
+    """
+    try:
+        df = pd.read_excel(io.BytesIO(file_bytes), dtype=str)
+    except Exception:
+        try:
+            df = pd.read_csv(io.BytesIO(file_bytes), dtype=str, encoding_errors="replace")
+        except Exception:
+            raise ValueError(MALFORMED_FILE + "\n\nThe file could not be read as Excel or CSV. "
+                             "Download the template, paste your data into it and upload again.")
+    df.columns = [str(c).strip() for c in df.columns]
+    return df
+
+
+def _check_template_headers(df: pd.DataFrame) -> None:
+    """Refuse any sheet whose header row is not the template's.
+
+    Allowed: the template's columns, in any order, with optional ones left
+    out. Not allowed: a missing mandatory column, or any column the template
+    does not have (e.g. "name", "college", "bio" from some other export).
+    Empty, unnamed columns Excel sometimes carries are ignored.
+    """
+    allowed = {_norm(h) for h in sample_template_dataframe().columns}
+    cols = [c for c in df.columns
+            if not (c.startswith("Unnamed:") and df[c].isna().all())]
+    present = {_norm(c) for c in cols}
+    unknown = [("(blank header)" if c.startswith("Unnamed:") else c)
+               for c in cols if _norm(c) not in allowed]
+    missing = [h for h in REQUIRED_TEMPLATE_HEADERS if _norm(h) not in present]
+    if not unknown and not missing:
+        return
+    detail = []
+    if missing:
+        detail.append("Required column(s) missing: " + ", ".join(missing))
+    if unknown:
+        shown = ", ".join(unknown[:8]) + (f" …and {len(unknown) - 8} more" if len(unknown) > 8 else "")
+        detail.append("Column(s) not in the template: " + shown)
+    raise ValueError(MALFORMED_FILE + "\n\n" + "\n".join(detail) + "\n\n"
+                     "Download the template, paste your data into it keeping the header "
+                     "row exactly as it is, and upload again.")
+
+
+def _phone_key(value) -> str:
+    """Digits only, last 10 — so +91 98765 43210 and 9876543210 match."""
+    digits = re.sub(r"\D", "", _clean_phone(value))
+    return digits[-10:] if len(digits) > 10 else digits
+
+
 class _Results(list):
     """A list of row results that can also carry the queued credential emails.
 
@@ -164,39 +223,26 @@ def process_institute_upload(file_bytes: bytes, institute: models.Institute, db:
     """
     # CSV is accepted alongside Excel — some institutes export from Tally or
     # Google Sheets and CSV is the safer round-trip.
-    try:
-        df = pd.read_excel(io.BytesIO(file_bytes))
-    except Exception:
-        df = pd.read_csv(io.BytesIO(file_bytes), encoding_errors="replace")
-    df.columns = [str(c) for c in df.columns]
-    mapping = _build_reverse_map(df.columns)
+    df = _read_sheet(file_bytes)
 
     # ------------------------------------------------------------------
-    # The sheet must actually BE a student sheet.
+    # The sheet must be the JobBay TEMPLATE — nothing else.
     #
-    # Any workbook used to be accepted: an invoice, a timetable, last year's
-    # budget. Every row then failed its own validation and the institute was
-    # told "480 rows skipped" with no clue that they had picked the wrong
-    # file. Checking the HEADERS first turns that into one clear sentence.
+    # Headers used to be matched against a loose alias table, so any sheet
+    # with something like "name", "email" and "phone" columns was imported.
+    # Now every header must be one of the template's own headers (case and
+    # spacing ignored), and the four mandatory ones must all be present.
+    # Columns may be left out or reordered; foreign columns may not.
     # ------------------------------------------------------------------
-    # A name can arrive as one column ("Name") or two ("First name"/"Last
-    # name"); either satisfies the requirement. The alias table calls the
-    # single-column form `name`, not `full_name` — getting that wrong rejected
-    # sheets that were perfectly valid, which the test caught.
-    has_name = any(k in mapping for k in ("name", "first_name", "last_name"))
-    missing = []
-    if not has_name:                 missing.append("Name")
-    if "email" not in mapping:       missing.append("Email")
-    if "phone" not in mapping:       missing.append("Mobile No")
-    if missing:
-        found = ", ".join(str(c) for c in list(df.columns)[:8]) or "none"
+    _check_template_headers(df)
+    mapping = _build_reverse_map(df.columns)
+
+    # Blank lines Excel keeps at the end of a sheet are not records.
+    df = df.replace(r"^\s*$", float("nan"), regex=True).dropna(how="all")
+    if df.empty:
         raise ValueError(
-            "This sheet doesn't look like a student upload — the required "
-            f"column(s) {', '.join(missing)} were not found.\n\n"
-            f"Columns in your file: {found}\n\n"
-            "Download the template below and paste your data into it, keeping "
-            "the header row exactly as it is."
-        )
+            "Malformed records — the uploaded file has the template's header row but "
+            "no student records. Add one student per row under the header and upload again.")
 
     # ------------------------------------------------------------------
     # NO CAPACITY LIMIT.
@@ -235,7 +281,7 @@ def process_institute_upload(file_bytes: bytes, institute: models.Institute, db:
                            .filter(models.User.role == models.ROLE_JOBSEEKER).all()
     }
     existing_phones = {
-        _clean_phone(p): _who(f, l, "another student")
+        _phone_key(p): _who(f, l, "another student")
         for (p, f, l) in db.query(models.JobSeeker.phone, models.JobSeeker.first_name,
                                   models.JobSeeker.last_name).all() if p
     }
@@ -289,97 +335,76 @@ def process_institute_upload(file_bytes: bytes, institute: models.Institute, db:
                         "kind": kind, "row_no": row_no,
                         "email": email, "user_id": email, "password": None})
 
-    def skip(name, why, email=None):
+    def skip(name, why, email=None, row_no=None):
         results.append({"row": name, "status": f"skipped — {why}", "outcome": "skipped",
+                        "kind": "malformed", "row_no": row_no,
                         "email": email, "user_id": None, "password": None})
 
-
-    # Fingerprints of this institute's existing students, to catch re-uploads.
-    seen_keys = set()
-    for existing in db.query(models.JobSeeker).filter_by(institute_id=institute.id).all():
-        seen_keys.add((
-            _norm_key(f"{existing.first_name or ''}{existing.last_name or ''}"),
-            _norm_key(existing.phone),
-            _norm_key(existing.email),
-        ))
+    # Emails / mobiles already used by an EARLIER row of this same sheet.
+    # Kept apart from the platform lookups so the institute is told which
+    # rows repeat inside the file and which students were registered before.
+    sheet_emails: dict = {}
+    sheet_phones: dict = {}
 
     for idx, row in df.iterrows():
         # Spreadsheet row number as the institute sees it (header is row 1).
         row_no = int(idx) + 2
-        email = _get(row, mapping, "email")
-
-        # Derive a display name from either name or first/last columns
-        full_name = _get(row, mapping, "name")
-        first = _get(row, mapping, "first_name")
-        last = _get(row, mapping, "last_name")
-        if not first and full_name:
-            parts = full_name.split(" ", 1)
-            first = parts[0]
-            last = parts[1] if len(parts) > 1 else ""
-        display_name = (f"{first or ''} {last or ''}").strip() or full_name or (email or "Student")
-
+        email = (_get(row, mapping, "email") or "").strip()
+        first = (_get(row, mapping, "first_name") or "").strip()
+        last = (_get(row, mapping, "last_name") or "").strip()
         phone_val = _clean_phone(_get(row, mapping, "phone"))
-        name_val = (f"{first or ''} {last or ''}").strip() or (full_name or "").strip()
+        display_name = f"{first} {last}".strip() or email or f"Row {row_no}"
 
-        # --- the three mandatory fields -------------------------------------
-        # Name, mobile and email. A student record without all three cannot be
-        # contacted or logged into, so it is worthless — but it is skipped,
-        # never fatal, so the other 399 rows still import.
+        # --- the four mandatory fields --------------------------------------
+        # First name, last name, email and mobile. A record missing any of
+        # them is malformed and skipped — never fatal, so every other row
+        # still imports. Everything else (skills, location, …) is optional.
         missing = []
-        if not name_val:  missing.append("name")
-        if not phone_val: missing.append("mobile number")
+        if not first:     missing.append("first name")
+        if not last:      missing.append("last name")
         if not email:     missing.append("email")
+        if not phone_val: missing.append("mobile number")
         if missing:
-            skip(display_name, "missing " + ", ".join(missing), email)
+            skip(display_name, "empty/malformed record — missing " + ", ".join(missing),
+                 email or None, row_no)
             continue
 
-        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", str(email).strip()):
-            skip(display_name, f"'{email}' is not a valid email address", email)
+        if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+            skip(display_name, f"malformed record — '{email}' is not a valid email address",
+                 email, row_no)
             continue
-        if not re.fullmatch(r"[\d+\-\s()]{6,20}", phone_val):
-            skip(display_name, f"'{phone_val}' is not a valid mobile number", email)
+        phone_key = _phone_key(phone_val)
+        if not re.fullmatch(r"[\d+\-\s()]{6,20}", phone_val) or len(phone_key) < 10:
+            skip(display_name, f"malformed record — '{phone_val}' is not a valid mobile number",
+                 email, row_no)
             continue
 
-        # --- already in this sheet, or already uploaded by this institute ----
-        fingerprint = (_norm_key(f"{first or ''}{last or ''}"),
-                       _norm_key(phone_val), _norm_key(email))
-        if fingerprint in seen_keys:
+        # --- repeated inside this sheet --------------------------------------
+        email_key = email.lower()
+        if email_key in sheet_emails or phone_key in sheet_phones:
+            first_row = sheet_emails.get(email_key) or sheet_phones.get(phone_key)
+            what = "email" if email_key in sheet_emails else "mobile number"
             duplicate(display_name,
-                      "duplicate — same name, mobile and email already uploaded", email,
-                      kind="existing", row_no=row_no)
+                      f"duplicate in this file — same {what} as row {first_row}",
+                      email, kind="in_file", row_no=row_no)
             continue
-        seen_keys.add(fingerprint)
+        sheet_emails[email_key] = row_no
+        sheet_phones[phone_key] = row_no
 
-        # --- already somewhere in the platform -------------------------------
-        # Matched on EITHER email or mobile: the same person re-entered with a
-        # typo'd name is still the same person, and a second account on one
-        # mobile number splits their applications across two logins.
-        #
-        # Scoped to JOB SEEKERS. users.email is unique per (email, role) now,
-        # so a student may share an address with a recruiter or an institute
-        # contact — often the same person. Only another job seeker on that
-        # address is a real duplicate.
-        # Looked up in the sets loaded once above, not with a query per row.
-        # Two round trips to Supabase per student is 228 round trips on a
-        # 114-row sheet; over a network that is ~9 seconds of pure waiting.
-        email_key = email.strip().lower()
+        # --- already registered on the platform ------------------------------
+        # Matched on EITHER email or mobile, against job seekers only (an
+        # address may legitimately also belong to a recruiter account).
+        # Looked up in the dicts loaded once above, not with a query per row.
         if email_key in existing_emails:
             duplicate(display_name,
-                      f"email {email} is already used by {existing_emails[email_key]}",
-                      email, kind="conflict", row_no=row_no)
+                      f"already registered — email {email} belongs to {existing_emails[email_key]}",
+                      email, kind="registered", row_no=row_no)
             continue
-        if phone_val and phone_val in existing_phones:
+        if phone_key in existing_phones:
             duplicate(display_name,
-                      f"mobile {phone_val} is already used by {existing_phones[phone_val]}",
-                      email, kind="conflict", row_no=row_no)
+                      f"already registered — mobile {phone_val} belongs to {existing_phones[phone_key]}",
+                      email, kind="registered", row_no=row_no)
             continue
-
-        # Claimed by this row, so a later row with the same email or mobile is
-        # a duplicate — recorded before the dry-run exit so the preview
-        # reports exactly what the real import will do.
-        existing_emails[email_key] = f"{display_name} (row {row_no} of this sheet)"
-        if phone_val:
-            existing_phones[phone_val] = f"{display_name} (row {row_no} of this sheet)"
 
         # A dry run stops here: everything above is validation, everything
         # below writes. Counting a row as "would be created" without creating
@@ -453,8 +478,9 @@ def process_institute_upload(file_bytes: bytes, institute: models.Institute, db:
             first_name=first,
             last_name=last,
             email=email,
-            phone=_get(row, mapping, "phone"),
-            dob=_get(row, mapping, "dob"),
+            phone=phone_val,
+            # Excel dates read as text carry a midnight time — drop it.
+            dob=re.sub(r"\s00:00:00$", "", _get(row, mapping, "dob") or "") or None,
             gender=_get(row, mapping, "gender"),
             location=_get(row, mapping, "location"),
             city=_get(row, mapping, "city"),
@@ -465,6 +491,10 @@ def process_institute_upload(file_bytes: bytes, institute: models.Institute, db:
             certifications=_split_list(row.get(mapping.get("certifications"))) if "certifications" in mapping else [],
             languages=_split_list(row.get(mapping.get("languages"))) if "languages" in mapping else [],
             resume_template="classic",
+            # Institute uploads are live immediately — never in the admin
+            # approval queue (that queue only lists self-registrations).
+            approval_status="approved",
+            registration_source="institute",
         )
         # Held, not added: seeker.user_id needs an id that does not exist
         # until the users are flushed below.
@@ -595,11 +625,12 @@ def build_template_workbook() -> bytes:
         ("JobBay — student upload template", True),
         ("", False),
         ("1. Row 2 is a filled-in example. Replace it with your first student.", False),
-        ("2. Email is the ONLY required column — it becomes the student's User ID.", False),
+        ("2. First Name, Last Name, Email and Phone are required for every student.", False),
+        ("   Email becomes the student's User ID. Rows missing any of them are skipped.", False),
         ("3. Every other column is optional. Leave blanks where you don't have data.", False),
-        ("4. Don't rename or reorder the headers in row 1.", False),
-        ("5. Rows where Name, Mobile AND Email all repeat are treated as duplicates", False),
-        ("   and skipped automatically.", False),
+        ("4. Don't rename the headers in row 1 or add columns of your own —", False),
+        ("   a sheet that doesn't match this template is rejected.", False),
+        ("5. Rows whose email or mobile repeats, or is already registered, are skipped.", False),
         ("6. Save as .xlsx and upload it on the Data upload page.", False),
         ("", False),
         ("Each student is emailed their User ID and a generated password.", False),

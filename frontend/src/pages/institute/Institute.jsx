@@ -1359,115 +1359,21 @@ function DataUpload() {
     setFile(f);
   };
 
-  const submit = async () => {
+  /* One request, one popup.
+     The server checks the sheet is the JobBay template (anything else is
+     refused as malformed, nothing imported), then judges every row on its
+     own: good rows become profiles, the rest are skipped with a reason. The
+     popup afterwards says how many were created and why the others weren't. */
+  const submit = () => {
     if (!file) return toast("Choose an Excel or CSV file first.", "error");
-
-    /* Ask BEFORE importing, not after.
-       The sheet is inspected first — nothing is written — so if any student is
-       already registered the institute gets to decide. Importing and then
-       reporting gives them no choice: the accounts already exist by the time
-       they read the summary. */
-    setBusy(true);
-    let preview = null;
-    try {
-      preview = await api.upload("/api/institute/upload/preview", file);
-    } catch (err) {
-      setBusy(false);
-      const msg = err.message || "";
-      if (sessionLost(msg)) return showSessionLost();
-      if (/student upload/i.test(msg)) {
-        // Wrong file entirely — the message already names the missing columns.
-        return dialog({ tone: "error", title: "That doesn't look like a student sheet",
-                        message: msg, confirmLabel: "Choose another file" });
-      }
-      if (/wrong file format/i.test(msg)) {
-        return dialog({ tone: "error", title: "Wrong File Format", message: msg,
-                        confirmLabel: "Choose another file" });
-      }
-
-      /* ANYTHING ELSE AND WE UPLOAD ANYWAY.
-         The preview is a COURTESY — it exists to ask about duplicates before
-         importing. It is not permission to import.
-
-         This branch used to `return`, which made the whole feature depend on
-         a brand-new endpoint existing. Deploy the frontend before the backend
-         and /upload/preview 404s, this returned, and uploading silently
-         stopped working: the institute pressed Submit and no profiles were
-         ever created. A convenience must never be able to break the thing it
-         was added to improve.
-
-         The real upload validates headers and duplicates server-side too, so
-         skipping the preview loses the duplicate PROMPT, nothing else. */
-      console.warn("Upload preview unavailable, importing directly:", msg);
-      return runUpload(true);
-    }
-    setBusy(false);
-
-    /* Duplicates come in two kinds, and the institute needs them apart:
-         existing — this exact student was uploaded before. Nothing to do;
-                    they are simply ignored.
-         conflict — a DIFFERENT person whose email or mobile is already taken,
-                    usually a copied row whose email wasn't changed. These are
-                    the rows to fix, so they are listed with the reason and
-                    the spreadsheet row number. */
-    if (preview?.duplicate_count > 0) {
-      const dupes = preview.duplicates || [];
-      const conflicts = dupes.filter((d) => d.kind === "conflict");
-      const existing = dupes.length - conflicts.length;
-      const newCount = preview.will_create || 0;
-
-      const conflictLines = conflicts.slice(0, 5)
-        .map((d) => `• ${d.row_no ? `Row ${d.row_no}: ` : ""}${d.row} — ${d.reason}`);
-      if (conflicts.length > 5) conflictLines.push(`…and ${conflicts.length - 5} more`);
-
-      const parts = [];
-      if (newCount) parts.push(`${newCount} new student(s) will be registered.`);
-      if (existing) parts.push(`${existing} student(s) already uploaded — they will be ignored.`);
-      if (conflicts.length) {
-        parts.push(`${conflicts.length} row(s) can't be registered — the email or mobile `
-                 + `belongs to someone else:\n${conflictLines.join("\n")}`);
-      }
-      const message = parts.join("\n\n");
-
-      // Nothing new at all: just inform, there is nothing to confirm.
-      if (newCount === 0) {
-        setFile(null);
-        return dialog({
-          tone: conflicts.length ? "warn" : "info",
-          title: conflicts.length ? "No new students to upload" : "Already uploaded",
-          message,
-          note: conflicts.length
-            ? "Each student needs their own email and mobile number. Fix the rows "
-              + "above and upload the sheet again — the students already uploaded "
-              + "will be ignored."
-            : "Nothing was imported and no existing account was changed.",
-          noteTone: conflicts.length ? "warn" : "info",
-          confirmLabel: "OK",
-        });
-      }
-
-      return dialog({
-        tone: conflicts.length ? "warn" : "info",
-        title: `${newCount} new student(s) found`,
-        message,
-        note: "Only the new students are registered. Existing accounts are not changed."
-            + (conflicts.length ? " The rows listed can be fixed and uploaded later." : ""),
-        noteTone: "info",
-        /* Dialog supports `secondary`, not `cancelLabel` — the second option
-           has to be a real button, otherwise "correct the sheet" would only
-           be reachable by dismissing the dialog and guessing. */
-        confirmLabel: `Upload ${newCount} new student(s)`,
-        onConfirm: () => runUpload(true),
-        secondary: {
-          label: "I'll correct the sheet",
-          onClick: () => {
-            setFile(null);
-            toast("Nothing was imported. Fix the sheet and upload again.");
-          },
-        },
-      });
-    }
     runUpload(true);
+  };
+
+  const list = (rows, max = 5) => {
+    const out = rows.slice(0, max)
+      .map((d) => `   • ${d.row_no ? `Row ${d.row_no}: ` : ""}${d.row || d.email || ""}`);
+    if (rows.length > max) out.push(`   …and ${rows.length - max} more`);
+    return out.join("\n");
   };
 
   const runUpload = async (skipDuplicates) => {
@@ -1478,83 +1384,59 @@ function DataUpload() {
         `/api/institute/upload?skip_duplicates=${skipDuplicates ? "true" : "false"}`, file);
       setResults(res.results);
       setBatch(res.batch);
+      setFile(null);
       loadHistory();
-      /* Requirement 49 — the fixed success message. */
-      /* The popup has to answer three questions, not one: how many profiles
-         exist now, what was skipped, and WHY. The old version showed only the
-         server's one-line count — an institute saw "3 row(s) skipped" and had
-         no idea which students were missing or what to fix. */
+
       const rows = res.results || [];
-      const made = rows.filter((x) => x.outcome === "created");
-      const dupes = rows.filter((x) => x.outcome === "duplicate");
-      const bad = rows.filter((x) => x.outcome === "skipped");
+      const pick = (kind) => rows.filter((x) => x.kind === kind)
+        .map((x) => ({ row: x.row, row_no: x.row_no, email: x.email }));
+      const made = rows.filter((x) => x.outcome === "created").length;
+      const registered = pick("registered");
+      const inFile = pick("in_file");
+      const malformed = pick("malformed");
+      const skipped = registered.length + inFile.length + malformed.length;
 
-      /* List only the NEW students by name — that is what the institute
-         wants to confirm. Rows already registered are just a count; naming
-         110 students who were ignored buries the 2 that were added. The full
-         per-row list stays in the results table below the form. */
-      const lines = [`${made.length} new student(s) registered`
-                     + (made.length ? ":" : ".")];
-      const names = made.slice(0, 8).map((x) => `• ${x.row || x.email} — ${x.email}`);
-      if (made.length > names.length) names.push(`…and ${made.length - names.length} more`);
+      const parts = [`✅ ${made} profile(s) created`, `⏭️ ${skipped} record(s) skipped`];
+      if (registered.length) {
+        parts.push(`\n${registered.length} record(s) are already registered (same email or mobile):\n`
+                   + list(registered));
+      }
+      if (inFile.length) {
+        parts.push(`\n${inFile.length} duplicate record(s) in this file (email or mobile repeated):\n`
+                   + list(inFile));
+      }
+      if (malformed.length) {
+        parts.push(`\n${malformed.length} record(s) are empty/malformed — first name, last name, `
+                   + `email or mobile missing or invalid:\n` + list(malformed));
+      }
 
-      const counts = [];
-      if (dupes.length) counts.push(`${dupes.length} record(s) already registered — ignored.`);
-      if (bad.length) counts.push(`${bad.length} row(s) incomplete — skipped (see the table below).`);
-
-      confirm("Data upload is successful", {
-        message: lines.join("\n")
-               + (names.length ? `\n${names.join("\n")}` : "")
-               + (counts.length ? `\n\n${counts.join("\n")}` : ""),
-        note: made.length
-          ? "Each new student has been emailed their user ID and password, and "
-          + "can sign in from the Job Seeker login straight away."
-          : "No new profiles were created from this sheet.",
-        noteTone: made.length ? "info" : "warn",
+      dialog({
+        tone: skipped ? "warn" : "info",
+        title: made ? "Data upload is successful" : "No new profiles were created",
+        message: parts.join("\n"),
+        note: made
+          ? "Each new student has been emailed their user ID and password and can sign "
+          + "in from the Job Seeker login. Skipped records are listed in the table below."
+          : "Fix the records listed above and upload the sheet again.",
+        noteTone: made ? "info" : "warn",
+        confirmLabel: "OK",
       });
     } catch (err) {
       const msg = err.message || "Upload failed.";
       if (sessionLost(msg)) return showSessionLost();
-      const wrongFormat = /wrong file format/i.test(msg);
-      const malformed = /problem\(s\) found in this sheet|malformed student data/i.test(msg);
-      const noCapacity = /no student capacity set/i.test(msg);
-      const overCapacity = /room for|capacity is/i.test(msg);
-
-      if (wrongFormat) {
+      if (/malformed records/i.test(msg)) {
+        setFile(null);
+        dialog({
+          tone: "error",
+          title: "Malformed records in the uploaded file",
+          message: msg.replace(/^Malformed records\s*[—-]\s*/i, ""),
+          note: "Only the JobBay template is accepted. Nothing was imported.",
+          noteTone: "warn",
+          confirmLabel: "Choose another file",
+        });
+      } else if (/wrong file format/i.test(msg)) {
         dialog({ tone: "error", title: "Wrong File Format", message: msg,
                  confirmLabel: "Choose another file" });
-      } else if (malformed) {
-        /* A popup, not a toast: the server lists every bad cell, and a toast
-           truncates it, auto-dismisses, and collapses the line breaks — losing
-           the one thing the institute needs, which row and what to type. */
-        const parsed = msg.split("\n").slice(1).filter(Boolean).map((line) => {
-          const p2 = line.replace(/^•\s*/, "").split("|").map((x) => x.trim());
-          return p2.length >= 4
-            ? { where: p2[0], field: p2[1], value: p2[2], fix: p2.slice(3).join(" | ") }
-            : { where: "", field: "", value: "", fix: line };
-        });
-        setUploadErrors(parsed);
-        dialog({
-          tone: "error",
-          title: "This sheet has records that can't be imported",
-          message: `${parsed.length} problem(s) found. Nothing was imported, so your existing `
-                 + "students are untouched.\n\nFix the rows listed below the form, then upload again.",
-          confirmLabel: "Show me the rows",
-          note: "Row numbers match your spreadsheet — the header is row 1, so the first "
-              + "student is row 2.",
-          noteTone: "warn",
-        });
-      } else if (noCapacity || overCapacity) {
-        dialog({
-          tone: "error",
-          title: noCapacity ? "Set your student capacity first"
-                            : "That's more students than your capacity allows",
-          message: msg.split("\n").filter(Boolean).join("\n"),
-          confirmLabel: noCapacity ? "Go to profile" : "Got it",
-          ...(noCapacity ? { onConfirm: () => navigate("/institute/profile") } : {}),
-          note: "Nothing was imported.",
-          noteTone: "warn",
-        });
       } else {
         toast(msg, "error");
       }
@@ -1696,7 +1578,7 @@ function DataUpload() {
               <span className="z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500 text-[12px] font-bold text-white ring-4 ring-white">2</span>
               <div>
                 <p className="text-[13.5px] font-semibold text-slate-800">Fill in your students</p>
-                <p className="mt-0.5 text-[12px] leading-snug text-slate-500">Name, email and mobile number are required — one student per row.</p>
+                <p className="mt-0.5 text-[12px] leading-snug text-slate-500">First name, last name, email and mobile are required — one student per row. Keep the template's headers as they are.</p>
               </div>
             </li>
             <li className="relative flex gap-3">
@@ -1783,10 +1665,10 @@ function DataUpload() {
               <tbody>
                 {results.map((r, i) => (
                   <tr key={i}>
-                    <td className="font-medium text-slate-800">{r.row}</td>
+                    <td className="font-medium text-slate-800">{r.row_no ? <span className="mr-1.5 text-[11px] font-semibold text-slate-400">Row {r.row_no}</span> : null}{r.row}</td>
                     <td>{r.user_id || "—"}</td>
                     <td className="font-mono text-[12.5px]">{r.password || "—"}</td>
-                    <td><span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11.5px] font-semibold text-slate-600">{r.status}</span></td>
+                    <td><span className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${r.outcome === "created" ? "bg-emerald-50 text-emerald-700" : r.outcome === "duplicate" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600"}`}>{r.status}</span></td>
                   </tr>
                 ))}
               </tbody>

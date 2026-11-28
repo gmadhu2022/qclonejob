@@ -539,22 +539,34 @@ def preview_upload(file: UploadFile = File(...),
         # Header problems are the institute picking the wrong file; the message
         # already says which columns are missing.
         raise HTTPException(400, str(e))
-    except Exception as e:
-        raise HTTPException(400, f"Could not read the spreadsheet: {e}")
+    except Exception:
+        raise HTTPException(400, resume_service.MALFORMED_FILE + MALFORMED_HINT)
 
-    dupes = [r for r in results if r.get("outcome") == "duplicate"]
+    return _upload_summary(results)
+
+
+MALFORMED_HINT = "\n\nDownload the template, paste your data into it and upload again."
+
+
+def _upload_summary(results) -> dict:
+    """Counts the Data upload popups show: created, already registered,
+    repeated inside the file, and empty/malformed rows."""
+    def rows(kind):
+        return [{"row": r["row"], "row_no": r.get("row_no"), "email": r.get("email"),
+                 "reason": r["status"]} for r in results if r.get("kind") == kind]
+    registered, in_file, malformed = rows("registered"), rows("in_file"), rows("malformed")
+    created = sum(1 for r in results if r.get("outcome") == "created")
     return {
         "total": len(results),
-        "will_create": sum(1 for r in results if r.get("outcome") == "created"),
-        "skipped": sum(1 for r in results if r.get("outcome") == "skipped"),
-        "duplicates": [{"row": r["row"], "email": r.get("email"), "reason": r["status"],
-                        "kind": r.get("kind", "existing"), "row_no": r.get("row_no")}
-                       for r in dupes],
-        "existing_count": sum(1 for r in dupes if r.get("kind", "existing") == "existing"),
-        "conflict_count": sum(1 for r in dupes if r.get("kind") == "conflict"),
-        "duplicate_count": len(dupes),
-        "problems": [{"row": r["row"], "reason": r["status"]}
-                     for r in results if r.get("outcome") == "skipped"],
+        "will_create": created,
+        "created": created,
+        "registered": registered, "registered_count": len(registered),
+        "in_file": in_file, "in_file_count": len(in_file),
+        "malformed": malformed, "malformed_count": len(malformed),
+        "skipped_total": len(registered) + len(in_file) + len(malformed),
+        # kept for older clients
+        "duplicate_count": len(registered) + len(in_file),
+        "skipped": len(malformed),
     }
 
 
@@ -593,8 +605,8 @@ def upload_students(background: BackgroundTasks,
         # "could not read the spreadsheet" wrapper would send the user hunting
         # for a file-format problem that doesn't exist. Pass the message through.
         raise HTTPException(400, str(e))
-    except Exception as e:
-        raise HTTPException(400, f"Could not read the spreadsheet: {e}")
+    except Exception:
+        raise HTTPException(400, resume_service.MALFORMED_FILE + MALFORMED_HINT)
 
     created = sum(1 for r in results if r.get("outcome") == "created")
     dupes = sum(1 for r in results if r.get("outcome") == "duplicate")
@@ -621,6 +633,7 @@ def upload_students(background: BackgroundTasks,
         # all 300 of their students actually landed.
         "message": "Data upload is successful — " + ", ".join(parts) + ".",
         "results": results,
+        "summary": _upload_summary(results),
         "batch": {"id": batch.id, "filename": batch.filename,
                   "uploaded_at": batch.uploaded_at, "total_rows": batch.total_rows,
                   "created": created, "duplicates": dupes, "skipped": skipped},

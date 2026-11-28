@@ -45,7 +45,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins(),
     # Allow Render preview/subdomain URLs too (e.g. https://jobbay-web-abc.onrender.com)
-    allow_origin_regex=r"https://.*\.onrender\.com|https://.*\.vercel\.app",
+    # ...and the production domain (https://jobbay.in, https://www.jobbay.in, any *.jobbay.in).
+    allow_origin_regex=r"https://.*\.onrender\.com|https://.*\.vercel\.app|https://(?:[a-z0-9-]+\.)?jobbay\.in",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
