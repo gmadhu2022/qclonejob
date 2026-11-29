@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useParams, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../components/ui";
 import { useDialog } from "../components/Dialog";
@@ -162,12 +162,29 @@ export default function Login() {
   /* ?as= wins over the remembered choice: the header menu's "Login → Institute"
      is an explicit instruction for THIS visit, and silently overriding it with
      last time's selection would mean the link they clicked did nothing. */
-  const [role, setRole] = useState(() => {
-    const asked = new URLSearchParams(window.location.search).get("as");
-    const valid = ["jobseeker", "enterprise", "institute"];
-    if (asked && valid.includes(asked)) return asked;
-    return localStorage.getItem("hire_login_role") || "jobseeker";
-  });
+  /* The portal can also come from the PATH — /login/institute — which is
+     what the "Log in" buttons after registration link to. Only ?as= used to
+     be read, so those links opened whichever tab was used last (often Job
+     Seeker) and the new institute's credentials were refused. */
+  const { role: pathRole } = useParams();
+  const { search } = useLocation();
+  const valid = ["jobseeker", "enterprise", "institute"];
+  const normRole = (r) => {
+    const v = (r || "").toLowerCase();
+    return v === "recruiter" ? "enterprise" : v === "job-seeker" || v === "seeker" ? "jobseeker" : v;
+  };
+  const askedRole = () => {
+    const asked = normRole(new URLSearchParams(search).get("as") || pathRole);
+    return valid.includes(asked) ? asked : null;
+  };
+  const [role, setRole] = useState(() =>
+    askedRole() || localStorage.getItem("hire_login_role") || "jobseeker");
+  // Navigating between /login/x links while already on the page.
+  useEffect(() => {
+    const r = askedRole();
+    if (r) { setRole(r); localStorage.setItem("hire_login_role", r); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathRole, search]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
