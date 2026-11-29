@@ -86,8 +86,13 @@
 }
 
 /* Print: A4 resume only */
-@page { size: A4; margin: 10mm; }
+/* margin 0: the resume page carries its own margins and is exactly A4. */
+@page { size: A4; margin: 0; }
 @media print {
+  html, body { height: 297mm; overflow: hidden; }
+  /* One A4 page: 210mm wide is 793.7px, so the 820px page prints at 0.9679. */
+  .rs-wrap { width: 210mm !important; max-width: none !important; height: 297mm !important; border-radius: 0 !important; }
+  .rs-page { transform: scale(0.9679) !important; }
   body * { visibility: hidden; }
   .printable, .printable * { visibility: visible; }
   .printable {

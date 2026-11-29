@@ -1,4 +1,6 @@
+import { useLayoutEffect, useRef } from "react";
 import { mediaUrl } from "../../lib/api";
+import { limitResume } from "./resumeLimits";
 /**
  * Resume renderer — 20 print-ready templates built from 9 layout archetypes
  * × 4 accent schemes. Driven by TEMPLATE_META from the API, so adding a
@@ -34,10 +36,83 @@ const contacts = (s) => [s.email, s.phone, s.location].filter(Boolean);
 const has = (a) => Array.isArray(a) && a.length > 0;
 const isWorker = (s) => (s.profile_type || "professional") === "worker";
 
+/* ---------------- one-page sheet ----------------
+   Every resume is exactly ONE A4 page.
+
+   The page is laid out at a fixed base size (PAGE_W x PAGE_H, A4's ratio).
+   Its content is then scaled — type, spacing and all — by the largest factor
+   that still fits the page: a short resume gets bigger type, a long one gets
+   smaller type, between FIT_MIN and FIT_MAX. Anything still too long at
+   FIT_MIN is cut at the page edge; the editor's per-section word limits
+   (resumeLimits.js) keep real content well inside that.
+
+   The finished page is then shrunk/grown as a whole to the width it is shown
+   at, so the preview, the template gallery and print all show the same page. */
+const PAGE_W = 820;
+const PAGE_H = Math.round((PAGE_W * 297) / 210);   // 1160
+const FIT_MIN = 0.72;
+const FIT_MAX = 1.22;
+
 function Sheet({ children, className = "" }) {
+  const wrap = useRef(null);
+  const page = useRef(null);
+  const body = useRef(null);
+
+  useLayoutEffect(() => {
+    const w = wrap.current, p = page.current, b = body.current;
+    if (!w || !p || !b) return undefined;
+
+    const fitContent = () => {
+      b.style.minHeight = "";
+      // Height of the content, in page pixels, when scaled by k.
+      const heightAt = (k) => { b.style.width = `${PAGE_W / k}px`; return b.offsetHeight * k; };
+      let k;
+      if (heightAt(FIT_MAX) <= PAGE_H) k = FIT_MAX;
+      else if (heightAt(FIT_MIN) > PAGE_H) k = FIT_MIN;
+      else {
+        let lo = FIT_MIN, hi = FIT_MAX;
+        for (let i = 0; i < 10; i += 1) {
+          const mid = (lo + hi) / 2;
+          if (heightAt(mid) <= PAGE_H) lo = mid; else hi = mid;
+        }
+        k = lo;
+      }
+      b.style.width = `${PAGE_W / k}px`;
+      b.style.transform = `scale(${k})`;
+      b.style.minHeight = `${PAGE_H / k}px`;      // coloured sidebars reach the page bottom
+    };
+    const fitDisplay = () => {
+      const d = (w.clientWidth || PAGE_W) / PAGE_W;
+      p.style.transform = `scale(${d})`;
+      w.style.height = `${PAGE_H * d}px`;
+    };
+
+    fitContent();
+    fitDisplay();
+    const ro = new ResizeObserver(fitDisplay);
+    ro.observe(w);
+    // Late-arriving fonts and photos change the content height.
+    const refit = () => { fitContent(); fitDisplay(); };
+    const imgs = [...b.querySelectorAll("img")];
+    imgs.forEach((im) => { if (!im.complete) im.addEventListener("load", refit); });
+    let alive = true;
+    document.fonts?.ready?.then(() => { if (alive) refit(); });
+    return () => {
+      alive = false;
+      ro.disconnect();
+      imgs.forEach((im) => im.removeEventListener("load", refit));
+    };
+  });
+
   return (
-    <div className="printable mx-auto w-full max-w-[820px] overflow-hidden rounded-lg bg-white shadow-cardhover ring-1 ring-slate-200 print:rounded-none print:shadow-none print:ring-0">
-      <div className={`min-h-[1000px] ${className}`}>{children}</div>
+    <div ref={wrap}
+         className="printable rs-wrap relative mx-auto w-full max-w-[820px] overflow-hidden rounded-lg bg-white shadow-cardhover ring-1 ring-slate-200 print:rounded-none print:shadow-none print:ring-0">
+      <div ref={page} className="rs-page absolute left-0 top-0 overflow-hidden bg-white"
+           style={{ width: PAGE_W, height: PAGE_H, transformOrigin: "top left" }}>
+        <div ref={body} className={`flex flex-col ${className}`} style={{ transformOrigin: "top left" }}>
+          {children}
+        </div>
+      </div>
     </div>
   );
 }
@@ -234,7 +309,7 @@ function LayoutSidebar({ s, a, right }) {
   );
   return (
     <Sheet>
-      <div className={`grid ${right ? "grid-cols-[1fr_255px]" : "grid-cols-[255px_1fr]"}`}>
+      <div className={`grid flex-1 ${right ? "grid-cols-[1fr_255px]" : "grid-cols-[255px_1fr]"}`}>
         {right ? <>{main}{side}</> : <>{side}{main}</>}
       </div>
     </Sheet>
@@ -485,5 +560,7 @@ export default function ResumeView({ seeker, template, meta }) {
   const layout = meta?.layout || "single";
   const a = acc(meta?.accent || "navy");
   const render = LAYOUTS[layout] || LAYOUTS.single;
-  return render({ s: seeker, a, tpl });
+  // Trimmed to the per-section limits, so data entered before the limits
+  // existed (or imported in bulk) still fits the one page.
+  return render({ s: limitResume(seeker), a, tpl });
 }

@@ -11,6 +11,7 @@ import ImageUpload from "../../components/ImageUpload";
 import SkillPicker from "../../components/SkillPicker";
 import ResumeView from "./ResumeView";
 import UploadedResumeView from "./UploadedResumeView";
+import { LIMITS, countWords, clipWords } from "./resumeLimits";
 import ResumeExtract from "./ResumeExtract";
 import { extractResumeText, parseResumeText } from "../../lib/resumeText";
 import { Markdown } from "../../components/RichText";
@@ -177,6 +178,16 @@ function MyProfile() {
   const [pasteText, setPasteText] = useState("");
 
   const load = () => api.get("/api/jobseeker/profile").then(setS);
+
+  /* One-page resume: lists stop at their limit instead of growing the page. */
+  const capList = (key, label) => (v) => {
+    const max = LIMITS[key].items;
+    if (v.length > max) {
+      toast(`${label}: up to ${max} on a one-page resume. Remove one to add another.`, "error");
+      return;
+    }
+    setS((prev) => ({ ...prev, [key]: v }));
+  };
   useEffect(() => {
     load();
     api.get("/api/jobseeker/templates").then((d) => setMeta(d.meta || []));
@@ -588,7 +599,7 @@ function MyProfile() {
             <Combobox label="Location" value={s.location} options={CITIES} onChange={(v) => setS({ ...s, location: v })} />
           </div>
           <TField label="Headline" value={s.headline} onChange={(v) => setS({ ...s, headline: v })}
-                  hint="e.g. Mechanical Engineer | CAD & Design" />
+                  maxWords={LIMITS.headline.words} hint="e.g. Mechanical Engineer | CAD & Design" />
           <SaveRow onSave={() => save({})} saving={saving} />
         </EditCard>
 
@@ -597,10 +608,10 @@ function MyProfile() {
                     summary={s.career_objective ? `${s.career_objective.slice(0, 48)}…` : "Not added"}>
             <div className="flex justify-end">
               <AIButton path="/api/ai/resume/objective" className="btn-ghost btn-sm !text-navy"
-                        onResult={(r) => setS({ ...s, career_objective: r.objective })}>Write with AI</AIButton>
+                        onResult={(r) => setS({ ...s, career_objective: clipWords(r.objective, LIMITS.career_objective.words) })}>Write with AI</AIButton>
             </div>
-            <textarea className="input" rows={4} value={s.career_objective || ""}
-                      onChange={(e) => setS({ ...s, career_objective: e.target.value })} />
+            <WordArea rows={4} value={s.career_objective} max={LIMITS.career_objective.words}
+                      onChange={(v) => setS({ ...s, career_objective: v })} />
             <SaveRow onSave={() => save({})} saving={saving} />
           </EditCard>
         )}
@@ -610,14 +621,16 @@ function MyProfile() {
           {/* Same picker and same library as job posting, so a seeker's tags
               line up with what recruiters actually search for. */}
           <SkillPicker label="" values={s.key_skills || []}
-                    onChange={(v) => setS({ ...s, key_skills: v })} aiSuggestPath="/api/ai/resume/skills" />
+                    onChange={capList("key_skills", "Key skills")} aiSuggestPath="/api/ai/resume/skills"
+                    hint={`${(s.key_skills || []).length} / ${LIMITS.key_skills.items} skills`} />
           <SaveRow onSave={() => save({})} saving={saving} />
         </EditCard>
 
         <EditCard title="Work experience" open={editing === "exp"} onOpen={() => setEditing(editing === "exp" ? null : "exp")}
                   summary={`${(s.experience || []).length} role(s)`}>
           <RepeatList items={s.experience || []} onChange={(v) => setS({ ...s, experience: v })}
-                      addLabel="Add role"
+                      addLabel="Add role" max={LIMITS.experience.items}
+                      wordLimits={{ description: LIMITS.experience.description }}
                       fields={[["role", "Role / job title"], ["company", "Company"], ["years", "Duration (e.g. 2022–2024)"], ["description", "What you did"]]} />
           <SaveRow onSave={() => save({})} saving={saving} />
         </EditCard>
@@ -626,7 +639,8 @@ function MyProfile() {
           <EditCard title="Projects" open={editing === "proj"} onOpen={() => setEditing(editing === "proj" ? null : "proj")}
                     summary={`${(s.projects || []).length} project(s)`}>
             <RepeatList items={s.projects || []} onChange={(v) => setS({ ...s, projects: v })}
-                        addLabel="Add project"
+                        addLabel="Add project" max={LIMITS.projects.items}
+                        wordLimits={{ description: LIMITS.projects.description, tech: LIMITS.projects.tech }}
                         fields={[["title", "Project title"], ["tech", "Tools / tech used"], ["description", "What it does"], ["link", "Link (optional)"]]} />
             <SaveRow onSave={() => save({})} saving={saving} />
           </EditCard>
@@ -635,7 +649,7 @@ function MyProfile() {
         <EditCard title="Education" open={editing === "edu"} onOpen={() => setEditing(editing === "edu" ? null : "edu")}
                   summary={`${(s.education || []).length} qualification(s)`}>
           <RepeatList items={s.education || []} onChange={(v) => setS({ ...s, education: v })}
-                      addLabel="Add education"
+                      addLabel="Add education" max={LIMITS.education.items}
                       fields={[["degree", "Degree"], ["branch", "Branch"], ["institute", "Institute"],
                                ["year_of_passing", "Year"], ["percentage", "Percentage"], ["location", "Location"]]} />
           <SaveRow onSave={() => save({})} saving={saving} />
@@ -658,13 +672,23 @@ function MyProfile() {
 
         <EditCard title="Certifications, languages & more" open={editing === "extra"} onOpen={() => setEditing(editing === "extra" ? null : "extra")}
                   summary={`${(s.certifications || []).length} certs · ${(s.languages || []).length} languages`}>
-          <TagInput label="Certifications" values={s.certifications || []} onChange={(v) => setS({ ...s, certifications: v })} />
-          <TagInput label="Languages" values={s.languages || []} options={LANGUAGES} onChange={(v) => setS({ ...s, languages: v })} />
-          <TagInput label="Achievements" values={s.achievements || []} onChange={(v) => setS({ ...s, achievements: v })} />
+          <TagInput label="Certifications" values={s.certifications || []} onChange={capList("certifications", "Certifications")}
+                    hint={`${(s.certifications || []).length} / ${LIMITS.certifications.items}`} />
+          <TagInput label="Languages" values={s.languages || []} options={LANGUAGES} onChange={capList("languages", "Languages")}
+                    hint={`${(s.languages || []).length} / ${LIMITS.languages.items}`} />
+          <TagInput label="Achievements" values={s.achievements || []}
+                    onChange={(v) => {
+                      if (v.some((x) => countWords(x) > LIMITS.achievements.words)) {
+                        toast(`Keep each achievement to ${LIMITS.achievements.words} words.`, "error");
+                        return;
+                      }
+                      capList("achievements", "Achievements")(v);
+                    }}
+                    hint={`${(s.achievements || []).length} / ${LIMITS.achievements.items} · up to ${LIMITS.achievements.words} words each`} />
           <div className="mt-3">
             <label className="label">Additional information</label>
-            <textarea className="input" rows={3} value={s.additional_info || ""}
-                      onChange={(e) => setS({ ...s, additional_info: e.target.value })} />
+            <WordArea rows={3} value={s.additional_info} max={LIMITS.additional_info.words}
+                      onChange={(v) => setS({ ...s, additional_info: v })} />
           </div>
           <SaveRow onSave={() => save({})} saving={saving} />
         </EditCard>
@@ -758,16 +782,41 @@ function EditCard({ title, summary, open, onOpen, children }) {
 function SaveRow({ onSave, saving }) {
   return <button className="btn w-full !py-2 text-sm" onClick={onSave} disabled={saving}>{saving ? "Saving…" : "Save section"}</button>;
 }
-function TField({ label, value, onChange, hint }) {
+function TField({ label, value, onChange, hint, maxWords }) {
   return (
     <div>
       <label className="label">{label}</label>
-      <input className="input" value={value || ""} onChange={(e) => onChange(e.target.value)} />
+      {maxWords
+        ? <WordArea single value={value} max={maxWords} onChange={onChange} />
+        : <input className="input" value={value || ""} maxLength={LIMITS.short_field.chars}
+                 onChange={(e) => onChange(e.target.value)} />}
       {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
     </div>
   );
 }
-function RepeatList({ items, onChange, fields, addLabel }) {
+
+/* A text box that stops at `max` words: the resume is one page, so each
+   section has a fixed budget. Typing past it is refused and a paste is cut
+   at the limit. The counter turns amber near the limit and red at it. */
+function WordArea({ value, onChange, max, rows = 3, single }) {
+  const n = countWords(value);
+  const change = (e) => {
+    const v = e.target.value;
+    onChange(countWords(v) <= max ? v : clipWords(v, max));
+  };
+  const tone = n >= max ? "text-red-500" : n >= max * 0.85 ? "text-amber-600" : "text-slate-400";
+  return (
+    <div>
+      {single
+        ? <input className="input" value={value || ""} onChange={change} />
+        : <textarea className="input" rows={rows} value={value || ""} onChange={change} />}
+      <p className={`mt-1 text-right text-[11px] font-medium tabular-nums ${tone}`}>
+        {n} / {max} words{n >= max ? " (limit reached, keeps your resume to one page)" : ""}
+      </p>
+    </div>
+  );
+}
+function RepeatList({ items, onChange, fields, addLabel, max, wordLimits = {} }) {
   const set = (i, k, v) => { const next = [...items]; next[i] = { ...next[i], [k]: v }; onChange(next); };
   return (
     <div className="space-y-3">
@@ -781,15 +830,25 @@ function RepeatList({ items, onChange, fields, addLabel }) {
             {fields.map(([k, label]) => (
               <div key={k} className={k === "description" ? "sm:col-span-2" : ""}>
                 <label className="label !text-xs">{label}</label>
-                {k === "description"
-                  ? <textarea className="input" rows={2} value={it[k] || ""} onChange={(e) => set(i, k, e.target.value)} />
-                  : <input className="input" value={it[k] || ""} onChange={(e) => set(i, k, e.target.value)} />}
+                {wordLimits[k]
+                  ? <WordArea rows={2} single={k !== "description"} value={it[k]} max={wordLimits[k]}
+                              onChange={(v) => set(i, k, v)} />
+                  : k === "description"
+                    ? <textarea className="input" rows={2} value={it[k] || ""} onChange={(e) => set(i, k, e.target.value)} />
+                    : <input className="input" value={it[k] || ""} maxLength={LIMITS.short_field.chars}
+                             onChange={(e) => set(i, k, e.target.value)} />}
               </div>
             ))}
           </div>
         </div>
       ))}
-      <button className="btn-outline btn-sm w-full" onClick={() => onChange([...items, {}])}>+ {addLabel}</button>
+      {max && items.length >= max
+        ? <p className="rounded-lg bg-slate-50 px-3 py-2 text-center text-xs text-slate-500">
+            Up to {max} on a one-page resume. Remove one to add another.
+          </p>
+        : <button className="btn-outline btn-sm w-full" onClick={() => onChange([...items, {}])}>
+            + {addLabel}{max ? ` (${items.length}/${max})` : ""}
+          </button>}
     </div>
   );
 }
