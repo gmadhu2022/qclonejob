@@ -655,8 +655,9 @@ export default function PostJobForm({
           <AdStep plain n={2} title="Requirements & pay" sub="Who you're looking for, and what you offer.">
             <div className="grid gap-4 sm:grid-cols-2">
               <Combobox label="Job type" value={form.job_type} options={(tax?.job_types || []).map((t) => t.label)} onChange={setV("job_type")} />
-              <Combobox label="Education required" value={form.education_level}
-                        options={(tax?.education_levels || []).map((t) => t.label)} onChange={setV("education_level")} />
+              {/* "Education required" is hidden from the form. form.education_level
+                  is still kept and saved as before (an existing job keeps its value,
+                  JD import can still fill it), so nothing else changes. */}
               <Combobox label="Experience" value={form.experience} options={EXPERIENCE} onChange={setV("experience")} />
               {/* Combobox, not a plain select: a recruiter with an unusual shift can still type it. */}
               <div data-invalid={bad("shift") ? "true" : undefined}>
