@@ -751,11 +751,8 @@ function ManageJobs() {
               <Combobox value={editing.shift} options={SHIFTS} onChange={set("shift")}
                         placeholder="Select or type a shift" />
             </Col>
-            <Col k="education_level" label="Education required">
-              <Combobox value={editing.education_level}
-                        options={(tax?.education_levels || []).map((t) => t.label)}
-                        onChange={set("education_level")} />
-            </Col>
+            {/* "Education required" is hidden here too (same as Post a Job).
+                editing.education_level is still kept and saved unchanged. */}
             <Col k="gender_preference" label="Gender preference"
                  hint="Leave blank unless the role legally requires it.">
               <Combobox value={editing.gender_preference} options={["", "Female", "Male", "Any"]}
