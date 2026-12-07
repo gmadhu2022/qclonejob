@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader";
-import { IconUser, IconBriefcase, IconCheck, IconSparkle, IconSearch,
-         IconShield, IconTrend, IconLayers } from "../components/icons";
+import { IconUser, IconBriefcase, IconBuilding, IconSparkle, IconSearch,
+         IconTrend, IconDoc } from "../components/icons";
 
 /**
  * About us.
@@ -25,118 +25,144 @@ export default function About() {
       <section className="relative overflow-hidden border-b border-slate-100">
         <div className="absolute inset-0 bg-gradient-to-b from-navy-50/70 to-white" />
         <div className="relative mx-auto max-w-4xl px-6 py-20 text-center">
-          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-[52px]">
-            Connecting Talent<br className="hidden sm:block" /> with Opportunities
+          <Eyebrow>About Us</Eyebrow>
+          <h1 className="mt-3 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-[48px]">
+            Connecting Talent. Empowering Careers.<br className="hidden sm:block" /> Enabling Opportunities.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-slate-700">
-            Welcome to <b className="font-semibold text-navy">JobBay</b>, your trusted platform
-            for connecting job seekers with the right career opportunities and helping employers
-            find the right talent.
+            We are a group of passionate Human Resource and Technology professionals united by a
+            common vision – to make employment opportunities accessible to every potential resource
+            and help organizations discover the right talent.
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-700">
-            Our mission is to simplify the recruitment process by bringing job seekers and
-            employers together on a single, easy-to-use platform. We aim to make job searching
-            easier, faster, and more accessible for everyone.
+            We believe that talent exists everywhere, but access to the right opportunities, industry
+            exposure, and employment channels is not always equal. Our platform is designed to bridge
+            this gap through technology, industry collaboration, and a structured talent discovery model.
           </p>
         </div>
       </section>
 
-      {/* ---------------- Who we are ---------------- */}
-      <Section eyebrow="Who we are" title="An online employment platform">
-        <p>
-          JobBay is an online employment platform designed to bridge the gap between job
-          seekers and recruiters. We provide a convenient platform where candidates can explore
-          job opportunities, showcase their skills, and take the next step in their professional
-          journey.
-        </p>
-        <p>
-          At the same time, we help employers and organizations connect with qualified candidates,
-          streamline recruitment activities, and identify talent that matches their business
-          requirements.
-        </p>
-      </Section>
-
-      {/* ---------------- Mission / Vision ---------------- */}
-      <section className="border-y border-slate-100 bg-slate-50/60 py-16">
+      {/* ---------------- Vision / Mission ---------------- */}
+      <section className="border-b border-slate-100 bg-slate-50/60 py-16">
         <div className="mx-auto grid max-w-5xl gap-5 px-6 md:grid-cols-2">
-          <Pillar icon={IconTrend} title="Our Mission">
-            To empower individuals to achieve their career goals while helping organizations build
-            successful teams through efficient and accessible recruitment solutions.
-          </Pillar>
           <Pillar icon={IconSparkle} title="Our Vision">
-            To become a trusted employment platform that connects talent with opportunities and
-            contributes to professional growth and organizational success.
+            To build an inclusive employment ecosystem that connects every potential resource to
+            meaningful employment opportunities, irrespective of their educational background,
+            location, or career stage.
+          </Pillar>
+          <Pillar icon={IconTrend} title="Our Mission">
+            To create a technology-driven platform that identifies, develops, profiles, and presents
+            niche-skilled resources to potential employers, making talent discovery faster, smarter,
+            and more accessible.
           </Pillar>
         </div>
       </section>
 
-      {/* ---------------- What we offer ---------------- */}
+      {/* ---------------- Business model ---------------- */}
       <section className="mx-auto max-w-5xl px-6 py-16">
-        <Eyebrow>What we offer</Eyebrow>
+        <Eyebrow>Our Business Model</Eyebrow>
         <h2 className="mt-2 text-[28px] font-extrabold tracking-tight text-slate-900">
-          Built for both sides of the hire
+          Building Talent Ecosystems
         </h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 stagger">
-          <OfferCard icon={IconUser} title="For Job Seekers" items={[
-            "Explore job opportunities across multiple industries and locations",
-            "Create and manage professional profiles",
-            "Upload resumes and highlight skills, qualifications, and experience",
-            "Discover opportunities that match career goals",
-            "Apply for suitable positions and track career opportunities",
-          ]} />
-          <OfferCard icon={IconBriefcase} title="For Employers and Recruiters" items={[
-            "Post job openings and reach potential candidates",
-            "Search for candidates based on skills, qualifications, and experience",
-            "Manage job applications and recruitment activities",
-            "Connect with suitable talent for current and future hiring needs",
-            "Improve the efficiency of the recruitment process",
-          ]} />
+        <p className="mt-4 max-w-3xl text-[16px] leading-[1.75] text-slate-700">
+          Our approach goes beyond traditional job portals. We focus on building a continuous talent
+          pipeline by collaborating with educational institutions, skill development centres, training
+          academies, and other resource-generating organizations.
+        </p>
+        <p className="mt-6 text-[15px] font-semibold text-slate-800">
+          Our model revolves around three key pillars:
+        </p>
+        <div className="mt-5 grid gap-5 md:grid-cols-3 stagger">
+          {[
+            [IconSearch, "Identify & Develop Talent",
+             "Partner with educational institutions, training centres, and skill development organizations to identify potential candidates and nurture industry-relevant skills."],
+            [IconDoc, "Build & Showcase Talent Profiles",
+             "Create structured, verified, and skill-oriented candidate profiles that highlight qualifications, practical skills, certifications, experience, and employment readiness."],
+            [IconBriefcase, "Connect Talent to Employment",
+             "Leverage our technology platform to present relevant talent profiles to employers, enabling efficient talent discovery, recruitment, and employment opportunities."],
+          ].map(([Icon, title, body], i) => (
+            <div key={title}
+                 className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-card zoom hover:border-navy-200">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-50 text-navy">
+                  <Icon size={18} />
+                </span>
+                <span className="text-[13px] font-extrabold text-brandgreen-600">0{i + 1}</span>
+              </div>
+              <h3 className="mt-4 text-lg font-extrabold tracking-tight text-slate-900">{title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-700">{body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* ---------------- Core values ---------------- */}
-      <section className="border-t border-slate-100 bg-slate-50/60 py-16">
+      {/* ---------------- Who we serve ---------------- */}
+      <section className="border-y border-slate-100 bg-slate-50/60 py-16">
         <div className="mx-auto max-w-5xl px-6">
-          <Eyebrow>Our core values</Eyebrow>
+          <Eyebrow>Who We Serve</Eyebrow>
           <h2 className="mt-2 text-[28px] font-extrabold tracking-tight text-slate-900">
-            What we hold ourselves to
+            Opportunities across every skill category
           </h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 stagger">
+          <p className="mt-4 max-w-3xl text-[16px] leading-[1.75] text-slate-700">
+            Our platform aims to create opportunities across diverse skill categories and employment
+            segments.
+          </p>
+          <div className="mt-8 grid gap-5 md:grid-cols-3 stagger">
             {[
-              [IconShield, "Trust and Transparency",
-               "We aim to create a reliable platform that supports transparent interactions between job seekers and employers."],
-              [IconSearch, "Accessibility",
-               "We strive to make career opportunities accessible to candidates from diverse professional backgrounds."],
-              [IconSparkle, "Innovation",
-               "We continuously seek ways to improve the job search and recruitment experience through technology."],
-              [IconTrend, "Growth",
-               "We support career development for individuals and talent acquisition for organizations."],
-              [IconLayers, "Commitment",
-               "We are dedicated to providing a user-friendly experience that meets the needs of both candidates and employers."],
+              [IconUser, "Job Seekers",
+               "Fresh graduates, ITI professionals, technical workers, nursing and paramedical professionals, BPO candidates, and experienced niche-skilled resources."],
+              [IconBriefcase, "Employers",
+               "Organizations looking for qualified, skilled, and employment-ready talent."],
+              [IconBuilding, "Institutions",
+               "Colleges, training institutes, vocational centres, and skill development organizations seeking better employment outcomes for their students."],
             ].map(([Icon, title, body]) => (
               <div key={title}
-                   className="rounded-xl border border-slate-200 bg-white p-5 zoom hover:border-navy-200">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-50 text-navy">
-                  <Icon size={17} />
+                   className="rounded-2xl border border-slate-200 bg-white p-6 zoom hover:border-navy-200">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brandgreen-50 text-brandgreen-600">
+                  <Icon size={18} />
                 </span>
-                <h3 className="mt-3 font-bold text-slate-900">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{body}</p>
+                <h3 className="mt-4 text-lg font-extrabold tracking-tight text-slate-900">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-slate-700">{body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* ---------------- What makes us different ---------------- */}
+      <Section eyebrow="Why JobBay" title="What Makes Us Different?">
+        <p>
+          Unlike conventional job portals that primarily depend on candidates searching and applying
+          for jobs, our approach emphasizes proactively building and presenting relevant talent pools.
+        </p>
+        <p>
+          We bring together HR expertise, technology capabilities, and institutional partnerships to
+          create a structured bridge between talent availability and industry demand.
+        </p>
+      </Section>
+
+      {/* ---------------- Commitment ---------------- */}
+      <section className="border-t border-slate-100 bg-slate-50/60">
+        <Section eyebrow="Our Commitment" title="Making every skill count">
+          <p>
+            We are committed to making every skill count and every opportunity accessible.
+          </p>
+          <p>
+            By connecting institutions, individuals, and employers through a unified technology
+            platform, we aspire to create a sustainable employment ecosystem where talent gets
+            visibility, employers find the right resources, and institutions become active
+            contributors to workforce development.
+          </p>
+        </Section>
+      </section>
+
       {/* ---------------- Close ---------------- */}
       <section className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <h2 className="text-[26px] font-extrabold tracking-tight text-slate-900">
-          Ready to take the next step?
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-slate-700">
-          Whether you're looking for your next role or your next hire, it takes about a minute
-          to get started.
+        <p className="text-[22px] font-extrabold italic leading-snug tracking-tight text-navy sm:text-[26px]">
+          “We don't just connect job seekers with jobs. We build talent pipelines that connect
+          potential with opportunity.”
         </p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/register" className="btn !px-8">Register for free</Link>
           <Link to="/login" className="btn-outline !px-8">Login</Link>
         </div>
@@ -183,30 +209,6 @@ function Pillar({ icon: Icon, title, children }) {
       </span>
       <h3 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900">{title}</h3>
       <p className="mt-2.5 text-[15px] leading-relaxed text-slate-700">{children}</p>
-    </div>
-  );
-}
-
-function OfferCard({ icon: Icon, title, items }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card zoom hover:border-navy-200">
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-50 text-navy">
-          <Icon size={18} />
-        </span>
-        <h3 className="text-lg font-extrabold tracking-tight text-slate-900">{title}</h3>
-      </div>
-      <ul className="mt-5 space-y-3">
-        {items.map((t) => (
-          <li key={t} className="flex items-start gap-3 text-[15px] leading-relaxed text-slate-700">
-            <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full
-                             bg-brandgreen text-white">
-              <IconCheck size={10} />
-            </span>
-            {t}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
