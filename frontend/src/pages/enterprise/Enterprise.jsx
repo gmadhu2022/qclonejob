@@ -350,8 +350,16 @@ function Overview() {
                         <p className="truncate text-[13.5px] font-semibold text-slate-800">{j.title}</p>
                         <p className="truncate text-[11.5px] text-slate-400">{[j.location, j.job_code].filter(Boolean).join(" · ") || "—"}</p>
                       </div>
-                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase ${j.status === "active" ? "bg-brandgreen-50 text-brandgreen-600" : "bg-slate-100 text-slate-500"}`}>
-                        {j.status === "active" ? "Live" : "Closed"}
+                      {/* "Live" only when job seekers can actually see it: an
+                          active job still awaiting review is not live. */}
+                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase ${
+                        j.status !== "active" ? "bg-slate-100 text-slate-500"
+                        : j.approval_status === "pending" ? "bg-amber-50 text-amber-700"
+                        : j.approval_status === "rejected" ? "bg-red-50 text-red-600"
+                        : "bg-brandgreen-50 text-brandgreen-600"}`}>
+                        {j.status !== "active" ? "Closed"
+                          : j.approval_status === "pending" ? "Awaiting approval"
+                          : j.approval_status === "rejected" ? "Not approved" : "Live"}
                       </span>
                       <span className="w-14 text-right">
                         <b className="font-heading text-[15px] text-slate-900 tabular-nums">{j.applicants || 0}</b>

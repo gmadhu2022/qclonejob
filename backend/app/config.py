@@ -141,8 +141,10 @@ class Settings(BaseSettings):
     # exist. The expiry clock also restarts at approval, so time spent waiting
     # in the queue is not billed to the recruiter.
     #
-    # Set False to publish immediately instead; nothing else needs changing.
-    JOB_APPROVAL_REQUIRED: bool = True
+    # OFF by default: postings go live the moment they are posted, with no
+    # env variable needed. Set JOB_APPROVAL_REQUIRED=true on the server to
+    # put them back behind the admin queue; nothing else needs changing.
+    JOB_APPROVAL_REQUIRED: bool = False
 
     # --- Ads (Post a Ad) ---
     # Flyer artwork is cover-cropped to this, the mobile app's ad slot, so one

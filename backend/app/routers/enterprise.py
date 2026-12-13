@@ -269,6 +269,7 @@ def jobs_overview(current: models.User = Depends(get_current_user), db: Session 
         out.append({
             "id": j.id, "title": j.title, "job_code": j.job_code, "location": j.location,
             "category": j.category, "sector": j.sector, "status": j.status,
+            "approval_status": j.approval_status,
             "experience": j.experience, "wage_min": j.wage_min, "wage_max": j.wage_max,
             "wage_basis": j.wage_basis, "salary": j.salary,
             "no_of_positions": j.no_of_positions or 1, "key_skills": j.key_skills or [],

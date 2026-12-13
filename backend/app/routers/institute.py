@@ -1,4 +1,5 @@
 import io
+from datetime import datetime
 from fastapi import BackgroundTasks, APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
@@ -835,8 +836,10 @@ def post_job(body: schemas.JobBase, current: models.User = Depends(get_current_u
     # Same 20-day cap as the recruiter portal — enforced in both places, since
     # either can create a posting.
     expires_at = plans.job_expiry(data.pop("expires_at", None))
+    # Institute postings are live immediately — never in the admin queue.
     job = models.Job(institute_id=inst.id, posted_by_user_id=current.id,
-                     expires_at=expires_at, **data)
+                     expires_at=expires_at, approval_status="approved",
+                     approved_at=datetime.utcnow(), **data)
     db.add(job)
     db.commit()
     db.refresh(job)

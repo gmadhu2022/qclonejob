@@ -107,6 +107,30 @@ def _startup_checks() -> None:
     except Exception as e:      # never block startup for housekeeping
         print(f"[startup] Job purge skipped: {e}", flush=True)
 
+    # With approval switched off, nothing would ever clear jobs that were
+    # posted while it was on — they would sit "pending", hidden from every
+    # job seeker, forever. Publish them. Rejected jobs are left alone.
+    if not getattr(settings, "JOB_APPROVAL_REQUIRED", False):
+        try:
+            from datetime import datetime
+            from .database import SessionLocal
+            from . import models
+            db = SessionLocal()
+            try:
+                n = (db.query(models.Job)
+                       .filter(models.Job.approval_status == "pending")
+                       .update({models.Job.approval_status: "approved",
+                                models.Job.approved_at: datetime.utcnow()},
+                               synchronize_session=False))
+                db.commit()
+                if n:
+                    print(f"[startup] Published {n} job(s) left pending by the "
+                          "old approval setting", flush=True)
+            finally:
+                db.close()
+        except Exception as e:
+            print(f"[startup] Releasing pending jobs skipped: {e}", flush=True)
+
 
 APP_REVISION = "2026.09.20-institute-r1"   # bump when shipping; surfaced by /healthz
 
