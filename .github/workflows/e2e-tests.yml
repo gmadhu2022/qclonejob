@@ -1,0 +1,99 @@
+# JobBay automated tests (e2e/). Runs against the deployed site — it never
+# builds, deploys or changes the service. Results: the run's Summary page
+# (plain-English list) + the "e2e-report" artifact (HTML report with
+# screenshots, videos and every sample file the tests used).
+name: E2E tests
+
+on:
+  # After a push to main, once Render has had time to deploy it.
+  push:
+    branches: [main]
+    paths-ignore: ["e2e/**", "**.md"]
+  # Every night at 02:00 IST (20:30 UTC).
+  schedule:
+    - cron: "30 20 * * *"
+  # "Run workflow" button on the Actions tab.
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Only one area? (api, public, admin, recruiter, institute, jobseeker, flows, security) — blank = all"
+        required: false
+        default: ""
+
+concurrency:
+  group: e2e-tests
+  cancel-in-progress: false      # never two runs on the live site at once
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: e2e
+    env:
+      CI: "true"
+      E2E_PYTHON: python
+      BASE_URL: ${{ secrets.E2E_BASE_URL || 'https://www.jobbay.in' }}
+      API_URL: ${{ secrets.E2E_API_URL || 'https://api.jobbay.in' }}
+      ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+      RECRUITER_EMAIL: ${{ secrets.E2E_RECRUITER_EMAIL }}
+      RECRUITER_PASSWORD: ${{ secrets.E2E_RECRUITER_PASSWORD }}
+      INSTITUTE_EMAIL: ${{ secrets.E2E_INSTITUTE_EMAIL }}
+      INSTITUTE_PASSWORD: ${{ secrets.E2E_INSTITUTE_PASSWORD }}
+      JOBSEEKER_EMAIL: ${{ secrets.E2E_JOBSEEKER_EMAIL }}
+      JOBSEEKER_PASSWORD: ${{ secrets.E2E_JOBSEEKER_PASSWORD }}
+      E2E_MAILBOX: ${{ secrets.E2E_MAILBOX || 'support@jobbay.in' }}
+      # Lets the run delete its own test data from the database at the end
+      # (backend/cleanup_e2e_data.py). Same value as DATABASE_URL on Render.
+      DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      # Python + the backend's libraries, only to run the clean-up script.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install clean-up script dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+        env:
+          E2E_PYTHON: python
+
+      - name: Wait for Render to deploy this push
+        if: github.event_name == 'push'
+        run: sleep 480
+
+      - name: Install test tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run tests
+        run: |
+          if [ -n "${{ github.event.inputs.project }}" ]; then
+            npx playwright test --project=setup --project="${{ github.event.inputs.project }}"
+          else
+            npx playwright test
+          fi
+
+      - name: Keep the sample files with the report
+        if: always()
+        run: mkdir -p reports && cp -r test-data/generated reports/sample-files 2>/dev/null || true
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            e2e/reports/
+            e2e/test-results/
+          retention-days: 30

@@ -1,0 +1,7 @@
+# Never commit credentials — locally they live in .env, in CI in GitHub Secrets.
+.env
+node_modules/
+.auth/
+test-results/
+reports/
+test-data/generated/

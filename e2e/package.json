@@ -1,0 +1,23 @@
+{
+  "name": "jobbay-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Automated functional + UI tests for the JobBay portal. Separate from the service: nothing here is built or deployed with frontend/ or backend/.",
+  "scripts": {
+    "setup": "npx playwright install chromium",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:public": "playwright test --project=public",
+    "test:admin": "playwright test --project=admin",
+    "test:recruiter": "playwright test --project=recruiter",
+    "test:institute": "playwright test --project=institute",
+    "test:jobseeker": "playwright test --project=jobseeker",
+    "test:flows": "playwright test --project=flows",
+    "report": "playwright show-report reports/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.52.0",
+    "dotenv": "16.4.5",
+    "exceljs": "4.4.0"
+  }
+}
