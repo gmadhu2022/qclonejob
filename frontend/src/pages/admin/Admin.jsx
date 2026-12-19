@@ -4,10 +4,11 @@ import { api } from "../../lib/api";
 import { DashboardLayout, useToast } from "../../components/ui";
 import { useDialog } from "../../components/Dialog";
 import { RegistrationFields, buildRegistrationPayload, validateRegistration } from "../../components/RegistrationForm";
-import { IconChart, IconBuilding, IconBriefcase, IconUser, IconSparkle, IconCheck, IconShield, IconStar } from "../../components/icons";
+import { IconChart, IconBuilding, IconBriefcase, IconUser, IconSparkle, IconCheck, IconShield, IconStar, IconTrend } from "../../components/icons";
 import BannerAnalytics from "../../components/BannerAnalytics";
 import { BarChart } from "../../components/charts";
 import { Registrations, Managers, Subscriptions } from "./AdminExtra";
+import AdminPayments from "./AdminPayments";
 
 const MENU = [
   { to: "/admin", label: "Reports", icon: IconChart },
@@ -16,6 +17,7 @@ const MENU = [
   { to: "/admin/add", label: "Add accounts", icon: IconBuilding },
   { to: "/admin/managers", label: "Manager users", icon: IconShield },
   { to: "/admin/subscriptions", label: "Subscriptions", icon: IconStar },
+  { to: "/admin/payments", label: "Payments", icon: IconTrend },
   { to: "/admin/banners", label: "Banner analytics", icon: IconSparkle },
 ];
 
@@ -33,6 +35,7 @@ export default function Admin() {
         <Route path="approvals" element={<Registrations />} />
         <Route path="managers" element={<Managers />} />
         <Route path="subscriptions" element={<Subscriptions />} />
+        <Route path="payments" element={<AdminPayments />} />
         <Route path="banners" element={
           <BannerAnalytics endpoint="/api/admin/banners/analytics"
                            title="Platform banner analytics"

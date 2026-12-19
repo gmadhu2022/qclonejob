@@ -102,4 +102,24 @@ test.describe("Subscribe", () => {
     await open(page, "/enterprise/billing");
     for (const p of ["Standard", "Unlimited"]) await expect(page.getByText(p).first(), p).toBeVisible();
   });
+
+  test("Choosing a plan opens the secure Cashfree checkout (no payment is made)", async ({ page }) => {
+    const rec = await apiAs("recruiter");
+    const cfg = await rec.get("/api/payments/config");
+    test.skip(cfg.status() === 404, "Payments module not deployed on this server yet");
+    test.skip(!(await cfg.json()).enabled, "Cashfree keys are not configured on this server");
+
+    await open(page, "/enterprise/billing");
+    // The test recruiter is on Unlimited, so its card offers a renewal.
+    await page.getByRole("button", { name: /Renew Unlimited|Upgrade to Unlimited/ }).click();
+    await expect(page.getByText("How would you like to pay?")).toBeVisible({ timeout: 60_000 });
+    for (const m of ["UPI", "Cards", "Net banking", "Wallets"]) {
+      await expect(page.getByRole("button", { name: new RegExp(`^${m}`) }).first(), m).toBeVisible();
+    }
+    await expect(page.getByText(/Order JB\d+_/).first()).toBeVisible();
+    await page.getByRole("button", { name: /^Cards/ }).click();
+    await expect(page.getByText("Card details go straight to Cashfree")).toBeVisible();
+    await page.getByRole("button", { name: "← Back to plans" }).click();
+    await expect(page.getByText("Choose the right plan for your hiring")).toBeVisible();
+  });
 });

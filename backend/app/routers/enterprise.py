@@ -696,18 +696,20 @@ def my_plan(current: models.User = Depends(get_current_user), db: Session = Depe
 @router.post("/plan/upgrade")
 def upgrade_plan(body: dict, current: models.User = Depends(get_current_user),
                  db: Session = Depends(get_db)):
-    """MOCK checkout. No money moves.
+    """Switch plan WITHOUT paying — only ever allowed for free plans.
 
-    A real Razorpay integration creates an order server-side, the browser opens
-    Razorpay's checkout, and the plan is only activated from a signed webhook —
-    never from the browser saying "I paid". This endpoint stands in for that
-    final step so the upgrade flow can be exercised end to end. Swap the body
-    of this function for webhook verification when you go live.
+    Paid plans are bought through Cashfree (POST /api/payments/orders) and are
+    activated by the server only after Cashfree confirms the payment. This
+    endpoint used to activate any plan with no payment at all (a mock
+    checkout); it now refuses anything that costs money.
     """
     key = (body or {}).get("plan")
     plan = plans.plan_def(key)
     if plan["key"] != key:
         raise HTTPException(400, "Unknown plan.")
+    if int(plan.get("price") or 0) > 0:
+        raise HTTPException(402, "Paid plans are activated after payment. "
+                                 "Use Plans & billing to pay securely with Cashfree.")
 
     for old in (db.query(models.Subscription)
                 .filter(models.Subscription.user_id == current.id,
@@ -723,5 +725,4 @@ def upgrade_plan(body: dict, current: models.User = Depends(get_current_user),
     db.commit()
     return {"message": f'You are now on the {plan["name"]} plan.',
             "plan": plan["key"],
-            "mock_payment": True,
-            "reference": f"pay_mock_{uuid.uuid4().hex[:14]}"}
+            "reference": f"free_{uuid.uuid4().hex[:14]}"}

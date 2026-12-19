@@ -51,6 +51,19 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      # Cashfree payments (recruiter plans). See CASHFREE_PAYMENTS.md.
+      - key: CASHFREE_ENV
+        value: sandbox             # change to "production" when going live
+      - key: CASHFREE_APP_ID
+        sync: false
+      - key: CASHFREE_SECRET_KEY
+        sync: false
+      - key: PAYMENT_WEBHOOK_URL
+        sync: false               # https://api.jobbay.in/api/payments/webhooks/cashfree
+      - key: PAYMENT_RETURN_BASE_URL
+        sync: false               # https://www.jobbay.in
+      - key: PAYMENT_PRICE_OVERRIDE_INR
+        value: "1"                # every paid plan costs ₹1; set "0" to charge list prices
 
   # ---------------- Frontend (React static site) ----------------
   - type: web

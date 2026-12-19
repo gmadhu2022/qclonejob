@@ -960,3 +960,8 @@ body:has([data-bottom-bar]) .stella-launcher { bottom: 88px; }
 .stella-sheen { animation: st-sheen 6s ease-in-out infinite; }
 @keyframes st-sheen { 0%, 70% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(450%) skewX(-20deg); } }
 @media (prefers-reduced-motion: reduce) { .stella-sheen { animation: none; display: none; } }
+
+/* Payment screens (components/payments): gentle entrance for each step. */
+@keyframes payFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pay-fade { animation: payFade .35s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .pay-fade { animation: none; } }

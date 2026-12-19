@@ -179,7 +179,7 @@ function useSectionSpy(steps, deps) {
       panel?.removeEventListener("scroll", on);
       cancelAnimationFrame(raf);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line
   }, deps);
   return current;
 }

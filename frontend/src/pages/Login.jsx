@@ -183,7 +183,7 @@ export default function Login() {
   useEffect(() => {
     const r = askedRole();
     if (r) { setRole(r); localStorage.setItem("hire_login_role", r); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line
   }, [pathRole, search]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

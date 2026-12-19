@@ -158,8 +158,15 @@ def usage(db: Session, user: models.User) -> dict:
         "resume_views": {"used": sub.resume_views_used if sub else 0,
                          "limit": plan["resume_views"]},
         "ad_validity_minutes": plan["ad_validity_minutes"],
-        "plans": models.SUBSCRIPTION_PLANS,
+        # pay_amount = what checkout will actually charge (see
+        # PAYMENT_PRICE_OVERRIDE_INR); price stays the catalogue price.
+        "plans": _plans_with_charges(),
     }
+
+
+def _plans_with_charges() -> list:
+    from .payments.service import plans_with_charges
+    return plans_with_charges()
 
 
 def _deny(what: str, used: int, limit: int, plan_name: str):

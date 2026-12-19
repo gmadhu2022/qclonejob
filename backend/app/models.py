@@ -520,6 +520,90 @@ class Subscription(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
+class PaymentOrder(Base):
+    """One checkout attempt for a recruiter plan, mirrored from Cashfree.
+
+    The row is the single source of truth for "did this person pay?". It is
+    only ever moved to PAID by the server after Cashfree's own API (or a
+    signature-verified webhook followed by that API call) says the order is
+    paid. The browser can ask for the status but can never set it.
+
+    Amounts are stored in PAISE (integers) so no rupee value ever goes through
+    floating-point arithmetic.
+
+    Nothing card-related is stored here: no card number, CVV, PIN or OTP ever
+    reaches this server. Card fields are Cashfree's own secure frames.
+    """
+    __tablename__ = "payment_orders"
+
+    id = Column(Integer, primary_key=True)
+    order_id = Column(String, unique=True, nullable=False, index=True)   # ours, sent to Cashfree
+    cf_order_id = Column(String, index=True)                              # Cashfree's id
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    plan = Column(String, nullable=False)
+    list_price_paise = Column(Integer, default=0)       # the plan's catalogue price
+    amount_paise = Column(Integer, nullable=False)      # what was actually charged
+    currency = Column(String, default="INR")
+    environment = Column(String, default="sandbox")     # sandbox | production
+
+    # ACTIVE (awaiting payment) | PENDING (bank still deciding) | PAID |
+    # FAILED | CANCELLED (user dropped) | EXPIRED
+    status = Column(String, default="ACTIVE", index=True)
+    payment_session_id = Column(Text)                   # short-lived; only shown to the owner
+    expires_at = Column(DateTime)
+
+    # Filled from Cashfree once a payment is attempted.
+    cf_payment_id = Column(String, index=True)
+    payment_group = Column(String, index=True)          # upi | credit_card | debit_card | net_banking | wallet | pay_later ...
+    payment_method_label = Column(String)               # e.g. "VISA credit card", "UPI · name@okbank", "HDFC Bank"
+    bank_reference = Column(String)
+    failure_reason = Column(Text)
+    paid_at = Column(DateTime)
+
+    # Fulfilment: which subscription this payment bought. Set exactly once.
+    subscription_id = Column(Integer, ForeignKey("subscriptions.id"))
+    fulfilled_at = Column(DateTime)
+
+    # Customer snapshot at checkout time (for receipts and the admin table).
+    customer_name = Column(String)
+    customer_email = Column(String)
+    customer_phone = Column(String)
+
+    # Refund (one refund per order — full or partial).
+    refund_id = Column(String, index=True)
+    refund_amount_paise = Column(Integer)
+    refund_status = Column(String)                      # SUCCESS | PENDING | CANCELLED | ONHOLD | REJECTED ...
+    refund_note = Column(String)
+    refunded_at = Column(DateTime)
+
+    last_synced_at = Column(DateTime)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class PaymentEvent(Base):
+    """Every webhook Cashfree delivered, kept for audit and de-duplication.
+
+    Cashfree retries a webhook until it gets a 2xx, so the same event can
+    arrive several times. `event_key` (a hash of the raw signed body) is
+    unique: a repeat is recognised and acknowledged without doing the work
+    twice. Only verified events are processed; unverified ones are recorded
+    with signature_valid=False and ignored.
+    """
+    __tablename__ = "payment_events"
+
+    id = Column(Integer, primary_key=True)
+    event_key = Column(String, unique=True, nullable=False, index=True)
+    event_type = Column(String, index=True)
+    order_id = Column(String, index=True)
+    cf_payment_id = Column(String)
+    payment_status = Column(String)
+    signature_valid = Column(Boolean, default=False)
+    processed = Column(Boolean, default=False)
+    note = Column(Text)
+    received_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
 class MediaAsset(Base):
     """Every uploaded image, with who owns it and what it's for.
 

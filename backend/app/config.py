@@ -154,6 +154,33 @@ class Settings(BaseSettings):
     # Scroller text has to finish a pass before the user scrolls away.
     AD_SCROLLER_MAX_CHARS: int = 120
 
+    # --- Payments (Cashfree Payment Gateway) ---
+    # Recruiter plan purchases. Leave CASHFREE_APP_ID / CASHFREE_SECRET_KEY
+    # empty and checkout reports "payments are not configured" instead of
+    # failing half-way. Keys come from the Cashfree Merchant Dashboard:
+    # Developers > API Keys ("Switch to Test" for sandbox, "Switch to Prod" for
+    # live). Sandbox keys and production keys are DIFFERENT pairs and only work
+    # against their own environment.
+    #
+    # The secret key never leaves the server: the browser only ever receives
+    # the per-order payment_session_id.
+    CASHFREE_ENV: str = "sandbox"               # sandbox | production
+    CASHFREE_APP_ID: str = ""
+    CASHFREE_SECRET_KEY: str = ""
+    CASHFREE_API_VERSION: str = "2025-01-01"
+    # Public HTTPS URL Cashfree posts payment events to, e.g.
+    # https://api.jobbay.in/api/payments/webhooks/cashfree . Empty = rely on
+    # the endpoint configured in the dashboard (Developers > Webhooks).
+    PAYMENT_WEBHOOK_URL: str = ""
+    # Where the browser returns after a bank / card page. Defaults to
+    # FRONTEND_URL; set it to https://www.jobbay.in in production.
+    PAYMENT_RETURN_BASE_URL: str = ""
+    # When > 0, every PAID plan is charged this many rupees instead of its list
+    # price (e.g. 1 while you verify live payments). 0 = charge list prices.
+    PAYMENT_PRICE_OVERRIDE_INR: float = 0
+    # Minutes a Cashfree order stays payable before it expires.
+    PAYMENT_ORDER_EXPIRY_MINUTES: int = 30
+
     # --- App ---
     APP_NAME: str = "JobBay"
     FRONTEND_URL: str = "http://localhost:5173"

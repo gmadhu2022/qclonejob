@@ -97,6 +97,17 @@ def collect(db):
     q["Media assets"] = db.query(M.MediaAsset).filter(M.MediaAsset.owner_user_id.in_(user_ids))
     q["Ad statistics"] = db.query(M.BannerEvent).filter(M.BannerEvent.banner_id.in_(banner_ids))
     q["Ads / banners [E2E]"] = db.query(M.Banner).filter(M.Banner.id.in_(banner_ids))
+    # Payment orders the pipeline opened (it never completes a payment, so these
+    # are never PAID). Removed before subscriptions: a paid order references one.
+    pay_filter = [M.PaymentOrder.user_id.in_(user_ids)]
+    if rec_user and window:
+        pay_filter.append((M.PaymentOrder.user_id == rec_user.id)
+                          & (M.PaymentOrder.status != "PAID")
+                          & M.PaymentOrder.created_at.between(*window))
+    pay_orders = [o.order_id for o in db.query(M.PaymentOrder.order_id).filter(or_(*pay_filter)).all()]
+    q["Payment webhook log (test)"] = db.query(M.PaymentEvent).filter(or_(
+        M.PaymentEvent.order_id.in_(pay_orders), M.PaymentEvent.order_id.like("E2E%")))
+    q["Payment orders (test, unpaid)"] = db.query(M.PaymentOrder).filter(M.PaymentOrder.order_id.in_(pay_orders))
     q["Subscriptions (test accounts)"] = db.query(M.Subscription).filter(M.Subscription.user_id.in_(user_ids))
     q["Email log"] = db.query(M.EmailLog).filter(or_(
         M.EmailLog.to_email.like(TEST_EMAIL_LIKE), M.EmailLog.subject.like(MENTION_LIKE)))
