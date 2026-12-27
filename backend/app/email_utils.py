@@ -78,7 +78,7 @@ def _log(to_email: str, subject: str, kind: str, status: str, error: str | None 
         logger.warning("Could not queue email log: %s", e)
 
 
-def _send_via_brevo(to_email: str, subject: str, body: str) -> dict:
+def _send_via_brevo(to_email: str, subject: str, body: str, reply_to: str | None = None) -> dict:
     """Brevo transactional email — 300/day free, forever, no card.
 
     WHY NOT THE CAMPAIGN API
@@ -109,13 +109,16 @@ def _send_via_brevo(to_email: str, subject: str, body: str) -> dict:
 
     sender_email = (getattr(settings, "BREVO_SENDER_EMAIL", "")
                     or settings.EMAIL_FROM or "no-reply@jobbay.com")
-    payload = json.dumps({
+    data = {
         "sender": {"name": getattr(settings, "BREVO_SENDER_NAME", "JobBay"),
                    "email": sender_email},
         "to": [{"email": to_email}],
         "subject": subject,
         "textContent": body,
-    }).encode()
+    }
+    if reply_to:
+        data["replyTo"] = {"email": reply_to}
+    payload = json.dumps(data).encode()
 
     req = urllib.request.Request(
         getattr(settings, "BREVO_BASE_URL", "https://api.brevo.com/v3/smtp/email"),
@@ -147,7 +150,7 @@ def _send_via_brevo(to_email: str, subject: str, body: str) -> dict:
         return {"ok": False, "status": "failed", "error": f"Email provider unreachable: {e}"}
 
 
-def _send_via_resend(to_email: str, subject: str, body: str) -> dict:
+def _send_via_resend(to_email: str, subject: str, body: str, reply_to: str | None = None) -> dict:
     """Resend transactional email over HTTPS.
 
     MailerSend is a drop-in alternative if you prefer it — same shape, change
@@ -158,12 +161,15 @@ def _send_via_resend(to_email: str, subject: str, body: str) -> dict:
     import urllib.error
     import urllib.request
 
-    payload = json.dumps({
+    data = {
         "from": settings.EMAIL_FROM or "no-reply@jobbay.com",
         "to": [to_email],
         "subject": subject,
         "text": body,
-    }).encode()
+    }
+    if reply_to:
+        data["reply_to"] = reply_to
+    payload = json.dumps(data).encode()
     req = urllib.request.Request(
         getattr(settings, "RESEND_BASE_URL", "https://api.resend.com/emails"),
         data=payload, method="POST",
@@ -233,7 +239,8 @@ def email_ready() -> bool:
     return bool(active_provider())
 
 
-def send_email(to_email: str, subject: str, body: str, kind: str = "other") -> dict:
+def send_email(to_email: str, subject: str, body: str, kind: str = "other",
+               reply_to: str | None = None) -> dict:
     """Send one email.
 
     Returns {"ok": bool, "status": ..., "error": ...} instead of raising, so callers
@@ -259,11 +266,11 @@ def send_email(to_email: str, subject: str, body: str, kind: str = "other") -> d
     # PaaS hosts, which is the usual reason "email silently doesn't work" in
     # production while it works locally.
     if provider == "brevo":
-        r = _send_via_brevo(to_email, subject, body)
+        r = _send_via_brevo(to_email, subject, body, reply_to)
         _log(to_email, subject, kind, "sent" if r["ok"] else "failed", r.get("error"))
         return r
     if provider == "resend":
-        r = _send_via_resend(to_email, subject, body)
+        r = _send_via_resend(to_email, subject, body, reply_to)
         _log(to_email, subject, kind, "sent" if r["ok"] else "failed", r.get("error"))
         return r
 
@@ -271,6 +278,8 @@ def send_email(to_email: str, subject: str, body: str, kind: str = "other") -> d
     msg["From"] = settings.EMAIL_FROM or settings.SMTP_USER
     msg["To"] = to_email
     msg["Subject"] = subject
+    if reply_to:
+        msg["Reply-To"] = reply_to
     msg.attach(MIMEText(body, "plain"))
 
     try:

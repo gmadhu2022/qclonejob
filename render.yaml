@@ -64,6 +64,9 @@ services:
         sync: false               # https://www.jobbay.in
       - key: PAYMENT_PRICE_OVERRIDE_INR
         value: "1"                # every paid plan costs ₹1; set "0" to charge list prices
+      # Inbox that receives Contact-page messages (comma-separate several).
+      - key: CONTACT_INBOX_EMAIL
+        sync: false
 
   # ---------------- Frontend (React static site) ----------------
   - type: web

@@ -9,7 +9,7 @@ const fitsScreen = (page) => page.evaluate(() =>
 
 test.describe("Public pages on a phone", () => {
   for (const p of ["/", "/about", "/contact", "/login", "/register", "/register/jobseeker",
-                   "/services/job-search", "/services/recruitment", "/services/promotions"]) {
+                   "/services/job-search", "/services/recruitment", "/services/institute", "/services/promotions"]) {
     test(`${p} fits the phone screen (no sideways scrolling)`, async ({ page }) => {
       await open(page, p);
       await expectRendered(page);

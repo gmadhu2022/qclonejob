@@ -9,7 +9,7 @@ from .config import settings
 from .database import Base, engine
 from .routers import (auth, admin, enterprise, institute, jobseeker, public,
                       chat, health, uploads, notifications, ai, admin_extra, stella,
-                      payments)
+                      payments, contact)
 from .migrate import sync_schema
 
 # Create tables on startup (for production use Alembic migrations instead).
@@ -67,6 +67,7 @@ app.include_router(ai.router)
 app.include_router(admin_extra.router)
 app.include_router(stella.router)
 app.include_router(payments.router)
+app.include_router(contact.router)
 
 # Serve uploaded images (swap for Supabase Storage in production)
 UPLOAD_DIR = Path(__file__).resolve().parents[1] / "uploads"

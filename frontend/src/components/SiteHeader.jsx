@@ -20,9 +20,10 @@ import Logo from "./Logo";
  */
 
 const SERVICES = [
+  { to: "/services/recruitment", label: "Enterprise Services" },
+  { to: "/services/institute",   label: "Institute Services" },
+  { to: "/services/job-search",  label: "Job Seekers Services" },
   { to: "/services/promotions",  label: "Promotions" },
-  { to: "/services/recruitment", label: "Recruitment Services" },
-  { to: "/services/job-search",  label: "Job Search" },
 ];
 
 const LOGINS = [

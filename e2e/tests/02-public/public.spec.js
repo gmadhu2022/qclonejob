@@ -4,8 +4,9 @@ import { test, expect, open, expectRendered, brokenImages } from "../../support/
 const PAGES = [
   ["/", "Home"],
   ["/about", "About Us"],
-  ["/services/job-search", "Services › Job search"],
-  ["/services/recruitment", "Services › Recruitment"],
+  ["/services/job-search", "Services › Job Seekers"],
+  ["/services/recruitment", "Services › Enterprise"],
+  ["/services/institute", "Services › Institute"],
   ["/services/promotions", "Services › Promotions"],
   ["/contact", "Contact us"],
   ["/login", "Login"],
@@ -29,6 +30,92 @@ test.describe("Every public page opens without errors", () => {
   }
 });
 
+test.describe("Services tabs", () => {
+  test("Enterprise, Institute and Job Seekers tabs each show their own text and picture", async ({ page }) => {
+    await open(page, "/services/recruitment");
+    const tabs = page.getByRole("navigation", { name: "Services" });
+    const cases = [
+      ["Enterprise Services", /services\/recruitment$/, "Enterprise Services", /recruiter posting a new job/i],
+      ["Institute Services", /services\/institute$/, "Institutional Services", /campus placement partnership/i],
+      ["Job Seekers Services", /services\/job-search$/, "Job Seekers", /skilled professionals/i],
+    ];
+    for (const [tab, url, heading, alt] of cases) {
+      await tabs.getByRole("link", { name: tab }).click();
+      await expect(page).toHaveURL(url);
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+      const img = page.getByRole("img", { name: alt });
+      await expect(img).toBeVisible();
+      expect(await img.evaluate((el) => el.complete && el.naturalWidth > 0), "picture loaded").toBe(true);
+    }
+  });
+
+  test("Enterprise topics: Resume Search, Job Posting and Ads switch the text", async ({ page }) => {
+    await open(page, "/services/recruitment");
+    const topics = [
+      ["Resume Search", /connect with the next generation of skilled professionals/],
+      ["Job Posting", /enabling recruiters to reach the right talent with greater ease/],
+      ["Ads", /align with their business needs/],
+    ];
+    for (const [tab, text] of topics) {
+      await page.getByRole("tab", { name: tab, exact: true }).click();
+      await expect(page.getByRole("tab", { name: tab, exact: true })).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByRole("tabpanel").filter({ hasText: text })).toBeVisible();
+    }
+    await expect(page.getByText("Our Recruitment Services")).toHaveCount(0);
+  });
+
+  test("Job Seekers topics switch; Institute shows its text", async ({ page }) => {
+    await open(page, "/services/job-search");
+    await expect(page.getByRole("tabpanel").filter({ hasText: /professional resume that showcases your capabilities/ })).toBeVisible();
+    await page.getByRole("tab", { name: "Jobs & Apply" }).click();
+    await expect(page.getByRole("tabpanel").filter({ hasText: /Jobbay helps you take the next step towards building your career/ })).toBeVisible();
+    await open(page, "/services/institute");
+    await expect(page.getByText(/bridge the gap between academic learning and industry employment opportunities/)).toBeVisible();
+  });
+
+  test("Text box and picture box are the same height on desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    for (const path of ["/services/recruitment", "/services/institute", "/services/job-search"]) {
+      await open(page, path);
+      const fig = page.locator("figure").first();
+      const card = fig.locator("xpath=preceding-sibling::div[1]");
+      const [a, b] = [await card.boundingBox(), await fig.boundingBox()];
+      expect(Math.abs(a.height - b.height), `${path}: box heights`).toBeLessThan(3);
+    }
+  });
+});
+
+test.describe("Contact form", () => {
+  // These never press Send with valid data, so running the pipeline does not
+  // email the team inbox. Delivery itself is covered by the backend check.
+  test("Shows the contact form with all fields", async ({ page }) => {
+    await open(page, "/contact");
+    await expect(page.getByRole("heading", { name: "Send us a message" })).toBeVisible();
+    for (const l of ["Full name", "Email address", "Phone (optional)", "Topic", "Subject", "Your message"]) {
+      await expect(page.getByLabel(l)).toBeVisible();
+    }
+    for (const r of ["Job seeker", "Recruiter", "Institute", "Other"]) {
+      await expect(page.getByText(r, { exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole("button", { name: "Send message" })).toBeEnabled();
+    await expect(page.getByText("+91-00000-00000")).toHaveCount(0);
+  });
+
+  test("Empty or invalid input is caught before sending", async ({ page }) => {
+    await open(page, "/contact");
+    let posted = false;
+    page.on("request", (r) => { if (r.url().includes("/api/public/contact")) posted = true; });
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText("Please enter your name.")).toBeVisible();
+    await expect(page.getByText("Please enter a valid email address.")).toBeVisible();
+    await expect(page.getByText("Please write at least 10 characters.")).toBeVisible();
+    await page.getByLabel("Email address").fill("not-an-email");
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText("Please enter a valid email address.")).toBeVisible();
+    expect(posted, "nothing is sent while the form has errors").toBe(false);
+  });
+});
+
 test.describe("Header navigation", () => {
   test("Login menu offers Institute, Recruiter and Job Seeker", async ({ page }) => {
     await open(page, "/");
@@ -46,21 +133,25 @@ test.describe("Header navigation", () => {
 });
 
 test.describe("About Us page content", () => {
-  test("Shows the new About Us text (vision, mission, three pillars, who we serve)", async ({ page }) => {
+  test("Shows the About Us box, the portal picture, and Vision / Mission", async ({ page }) => {
     await open(page, "/about");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Connecting Talent. Empowering Careers.");
-    for (const t of ["Our Vision", "Our Mission", "Building Talent Ecosystems", "Identify & Develop Talent",
-                     "Build & Showcase Talent Profiles", "Connect Talent to Employment", "Who We Serve",
-                     "What Makes Us Different?", "Our Commitment"]) {
+    await expect(page.getByText(/passionate Human Resource and Technology professionals/)).toBeVisible();
+    const pic = page.getByRole("img", { name: /Recruiters searching candidates/ });
+    await expect(pic).toBeVisible();
+    expect(await pic.evaluate((img) => img.complete && img.naturalWidth > 0), "About picture loads").toBe(true);
+    for (const t of ["Our Vision", "Our Mission", "To build an inclusive employment ecosystem",
+                     "To create a technology-driven platform"]) {
       await expect(page.getByText(t, { exact: false }).first(), t).toBeVisible();
     }
-    await expect(page.getByText(/We build talent pipelines that connect potential with opportunity/)).toBeVisible();
   });
 
-  test("Register and Login buttons on About Us work", async ({ page }) => {
+  test("Sections from 'Building Talent Ecosystems' to the end are hidden", async ({ page }) => {
     await open(page, "/about");
-    await page.getByRole("link", { name: "Register for free" }).click();
-    await expect(page).toHaveURL(/\/register/);
+    for (const t of ["Building Talent Ecosystems", "Who We Serve", "What Makes Us Different?", "Our Commitment",
+                     "We build talent pipelines"]) {
+      await expect(page.getByText(t, { exact: false }), t).toHaveCount(0);
+    }
   });
 });
 

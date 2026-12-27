@@ -1,79 +1,188 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader";
-import { IconCheck, IconSparkle, IconBriefcase, IconSearch } from "../components/icons";
+import { IconCheck, IconSparkle, IconBriefcase, IconSearch, IconBuilding, IconUser, IconDoc, IconTrend, IconSend } from "../components/icons";
+import imgEnterprise from "../assets/services/enterprise.webp";
+import imgInstitute from "../assets/services/institute.webp";
+import imgJobseeker from "../assets/services/jobseeker.webp";
 
 /**
- * The three Services pages: Promotions, Recruitment Services, Job Search.
+ * The Services pages: Enterprise, Institute and Job Seekers services (shown as
+ * three tabs), plus Promotions.
  *
- * One module, not three files, because they are the same page with different
- * copy — same shell, same section rhythm, same sub-navigation. Split across
- * three files, the shared layout would have been copied three times and the
- * copies would drift the first time one of them was edited.
+ * One module, not several files, because they are the same page with different
+ * copy — same shell, same section rhythm, same tabs. Split across files, the
+ * shared layout would be copied and the copies would drift.
  *
- * These are long documents, so the layout does the work prose can't: numbered
- * service cards you can scan for "number 6", a measured ~68-character column
- * for body text, and a sub-nav that makes the other two services reachable
- * without going back to the header menu.
- *
- * No new colours or fonts — the existing navy/brandgreen palette and Inter,
- * used with more typographic contrast.
+ * Each tab opens with the text on the left and its picture on the right, the
+ * two boxes always the same height. The picture is shown whole (never cropped);
+ * the space under it holds jump links to the sections further down the page,
+ * so it is useful rather than padding. Tabs are real links (/services/...), so
+ * each one can be bookmarked and shared.
  */
 
 const TABS = [
-  { to: "/services/promotions",  label: "Promotions" },
-  { to: "/services/recruitment", label: "Recruitment Services" },
-  { to: "/services/job-search",  label: "Job Search" },
+  { to: "/services/recruitment", label: "Enterprise Services",  short: "Enterprise",  icon: IconBriefcase },
+  { to: "/services/institute",   label: "Institute Services",   short: "Institute",   icon: IconBuilding },
+  { to: "/services/job-search",  label: "Job Seekers Services", short: "Job Seekers", icon: IconUser },
 ];
 
 /* ---------------- shared shell ---------------- */
 
-function ServiceShell({ title, lede, children, cta }) {
+function ServiceTabs() {
+  return (
+    <nav aria-label="Services"
+         className="mx-auto flex w-full max-w-3xl gap-1 overflow-x-auto rounded-2xl bg-white/90 p-1.5 shadow-[0_12px_30px_-18px_rgba(30,27,75,.45)] ring-1 ring-slate-200 backdrop-blur">
+      {TABS.map(({ to, label, short, icon: Icon }) => (
+        <NavLink key={to} to={to}
+                 className={({ isActive }) =>
+                   `flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-[12.5px] sm:gap-2 sm:px-3 sm:text-[13.5px] font-semibold transition-all duration-200
+                    ${isActive ? "bg-gradient-to-r from-navy to-violet-600 text-white shadow-md"
+                               : "text-slate-600 hover:bg-slate-50 hover:text-navy"}`}>
+          <Icon size={16} />
+          <span className="sm:hidden">{short}</span>
+          <span className="hidden sm:inline">{label}</span>
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+function HeroBackdrop() {
+  return (
+    <>
+      <div className="absolute inset-0 bg-gradient-to-b from-navy-50/80 via-white to-white" />
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-navy-100/60 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-brandgreen-100/60 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#c7d2fe_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+    </>
+  );
+}
+
+function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt, imagePos = "center", children, cta }) {
+  // Which topic is open when a page has several (Enterprise: Resume Search /
+  // Job Posting / Ads). All panels stay in the page; only one is shown.
+  const [active, setActive] = useState(0);
+
   return (
     <div className="min-h-screen bg-white">
-      <SiteHeader sub={
-        /* The three services as a second row. Someone comparing them should
-           not have to reopen the Services menu for each one. */
-        <div className="border-t border-slate-200 bg-slate-50">
-          <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-6 py-2">
-            {TABS.map((t) => (
-              <NavLink key={t.to} to={t.to}
-                       className={({ isActive }) =>
-                         `whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-colors
-                          ${isActive ? "bg-white text-navy shadow-card"
-                                     : "text-slate-600 hover:text-navy"}`}>
-                {t.label}
-              </NavLink>
-            ))}
-          </div>
-        </div>
-      } />
+      <SiteHeader />
 
       <section className="relative overflow-hidden border-b border-slate-100">
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-50/70 to-white" />
-        <div className="relative mx-auto max-w-4xl px-6 py-16 text-center">
-          <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-[44px]">
-            {title}
-          </h1>
-          {lede.map((p, i) => (
-            <p key={i} className="mx-auto mt-5 max-w-2xl text-[16px] leading-[1.75] text-slate-700">
-              {p}
-            </p>
-          ))}
+        <HeroBackdrop />
+        <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-8 sm:px-6 lg:pb-16">
+          <ServiceTabs />
+
+          {image ? (
+            <>
+              <div className="pay-fade mt-10 flex flex-col items-center text-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-brandgreen-50 px-3 py-1 ring-1 ring-inset ring-brandgreen-100">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brandgreen" />
+                  <Eyebrow>{eyebrow}</Eyebrow>
+                </span>
+                <h1 className="mt-4 text-[32px] font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-[42px]">
+                  {title}
+                </h1>
+                <span aria-hidden="true" className="mt-5 block h-1 w-16 rounded-full bg-gradient-to-r from-navy to-brandgreen" />
+              </div>
+
+              {/* Two boxes, always the same height: text (left), picture (right). */}
+              <div className="mt-9 grid items-stretch gap-8 lg:grid-cols-2 lg:gap-10">
+                <div className="pay-fade relative flex flex-col overflow-hidden rounded-[32px] border border-white bg-white/90 p-6 shadow-[0_40px_80px_-40px_rgba(30,27,75,.45)] ring-1 ring-slate-200/70 backdrop-blur-sm sm:p-9">
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-navy via-violet-500 to-brandgreen" />
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gradient-to-br from-navy-100/60 to-transparent" />
+
+                  {blocks.length > 0 && (
+                    <div role="tablist" aria-label={title}
+                         className="relative flex gap-1 overflow-x-auto rounded-2xl bg-slate-100/90 p-1.5 ring-1 ring-inset ring-slate-200/70">
+                      {blocks.map(({ icon: Icon, title: t }, i) => (
+                        <button key={t} type="button" role="tab" id={`svc-tab-${i}`} aria-controls={`svc-panel-${i}`}
+                                aria-selected={i === active} onClick={() => setActive(i)}
+                                className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2 py-2.5 text-[12.5px] font-semibold transition-all duration-200 sm:px-3 sm:text-[13.5px]
+                                  ${i === active ? "bg-white text-navy shadow-[0_6px_16px_-8px_rgba(30,27,75,.45)] ring-1 ring-slate-200"
+                                                 : "text-slate-500 hover:text-navy"}`}>
+                          <span className={`hidden h-6 w-6 items-center justify-center rounded-lg transition-colors sm:flex
+                                            ${i === active ? "bg-gradient-to-br from-navy to-violet-600 text-white" : "bg-white text-slate-400 ring-1 ring-slate-200"}`}>
+                            <Icon size={13} />
+                          </span>
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Every panel sits in the same grid cell, so the box is as tall
+                      as the longest one and never jumps when switching. */}
+                  <div className="relative grid flex-1 content-center">
+                    {blocks.map(({ icon: Icon, title: t, body }, i) => (
+                      <div key={t} role="tabpanel" id={`svc-panel-${i}`} aria-labelledby={`svc-tab-${i}`} aria-hidden={i !== active}
+                           className={`self-center pt-7 [grid-area:1/1] transition-all duration-500
+                             ${i === active ? "translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0"}`}>
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-navy to-violet-600 text-white shadow-lg shadow-navy/25">
+                            <Icon size={20} />
+                          </span>
+                          <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">{t}</h2>
+                        </div>
+                        <p className="mt-4 border-l-2 border-navy-100 pl-4 text-[16px] leading-[1.85] text-slate-700">{body}</p>
+                      </div>
+                    ))}
+                    {lede.length > 0 && (
+                      <div className="self-center [grid-area:1/1]">
+                        {lede.map((p, i) => (
+                          <p key={i} className="text-[16px] leading-[1.85] text-slate-700 first-letter:float-left first-letter:mr-2 first-letter:text-[52px] first-letter:font-extrabold first-letter:leading-[0.9] first-letter:text-navy">
+                            {p}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Picture fills the whole box, matching the text box's height. */}
+                <figure className="pay-fade group relative">
+                  <div aria-hidden="true" className="absolute -inset-4 rounded-[40px] bg-gradient-to-br from-navy/25 via-violet-400/15 to-brandgreen/25 blur-2xl" />
+                  <div aria-hidden="true" className="absolute -right-3 -top-3 h-28 w-28 rounded-[28px] bg-gradient-to-br from-brandgreen/45 to-transparent" />
+                  <div aria-hidden="true" className="absolute -bottom-3 -left-3 h-28 w-28 rounded-[28px] bg-gradient-to-tr from-navy/35 to-transparent" />
+                  <div className="relative h-full rounded-[32px] bg-white p-2 shadow-[0_40px_80px_-35px_rgba(30,27,75,.55)] ring-1 ring-slate-200/80">
+                    <div className="relative aspect-[16/10] h-full overflow-hidden rounded-[26px] lg:aspect-auto">
+                      <img src={image} width="1344" height="756" loading="eager" decoding="async" alt={imageAlt}
+                           style={{ objectPosition: imagePos }}
+                           className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/25 via-transparent to-transparent" />
+                      <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[26px] ring-1 ring-inset ring-white/30" />
+                    </div>
+                  </div>
+                </figure>
+              </div>
+            </>
+          ) : (
+            <div className="mx-auto max-w-4xl pt-10 text-center">
+              <h1 className="text-[34px] font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-[44px]">
+                {title}
+              </h1>
+              {lede.map((p, i) => (
+                <p key={i} className="mx-auto mt-5 max-w-2xl text-[16px] leading-[1.75] text-slate-700">{p}</p>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       {children}
 
-      <section className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <h2 className="text-[26px] font-extrabold tracking-tight text-slate-900">{cta.title}</h2>
-        {cta.body.map((p, i) => (
-          <p key={i} className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-slate-700">{p}</p>
-        ))}
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link to="/register" className="btn !px-8">{cta.primary}</Link>
-          <Link to="/contact" className="btn-outline !px-8">Contact us</Link>
-        </div>
-      </section>
+      {cta && (
+        <section className="mx-auto max-w-3xl px-6 py-16 text-center">
+          <h2 className="text-[26px] font-extrabold tracking-tight text-slate-900">{cta.title}</h2>
+          {cta.body.map((p, i) => (
+            <p key={i} className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed text-slate-700">{p}</p>
+          ))}
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/register" className="btn !px-8">{cta.primary}</Link>
+            <Link to="/contact" className="btn-outline !px-8">Contact us</Link>
+          </div>
+        </section>
+      )}
 
       <footer className="border-t border-slate-100 py-8 text-center text-xs text-slate-400">
         <Link to="/" className="font-medium text-navy hover:underline">← Back to home</Link>
@@ -90,9 +199,9 @@ function Eyebrow({ children }) {
   );
 }
 
-function Band({ eyebrow, title, intro, tinted, children, narrow }) {
+function Band({ id, eyebrow, title, intro, tinted, children, narrow }) {
   return (
-    <section className={tinted ? "border-y border-slate-100 bg-slate-50/60 py-16" : "py-16"}>
+    <section id={id} className={`scroll-mt-24 ${tinted ? "border-y border-slate-100 bg-slate-50/60 py-16" : "py-16"}`}>
       <div className={`mx-auto px-6 ${narrow ? "max-w-3xl" : "max-w-5xl"}`}>
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className="mt-2 text-[28px] font-extrabold tracking-tight text-slate-900">{title}</h2>
@@ -142,25 +251,6 @@ function TickList({ items, columns = 2 }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/* A numbered process reads as a sequence, so it gets a connecting rule down
-   the left rather than six separate cards. */
-function Steps({ items }) {
-  return (
-    <ol className="relative space-y-6 border-l-2 border-slate-100 pl-7">
-      {items.map(([title, body], i) => (
-        <li key={title} className="relative">
-          <span className="absolute -left-[38px] flex h-7 w-7 items-center justify-center
-                           rounded-full border-2 border-white bg-navy text-[12px] font-bold text-white">
-            {i + 1}
-          </span>
-          <h3 className="font-bold text-slate-900">{title}</h3>
-          <p className="mt-1 text-[15px] leading-relaxed text-slate-700">{body}</p>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -257,171 +347,61 @@ export function Promotions() {
 }
 
 /* =====================================================================
-   2. RECRUITMENT SERVICES
+   2. ENTERPRISE SERVICES
    ===================================================================== */
 export function RecruitmentServices() {
   return (
     <ServiceShell
-      title="Connecting Employers with the Right Talent"
-      lede={[
-        "At JobBay, we help organizations connect with suitable candidates through our recruitment services. Our platform enables employers to publish job openings, reach potential candidates, identify relevant talent, and simplify their hiring process.",
-        "Whether you are a startup, a growing business, or an established organization, our recruitment solutions are designed to support your hiring requirements across different industries, experience levels, and job functions.",
-        "Our goal is to bridge the gap between employers and job seekers by making recruitment more accessible, efficient, and convenient.",
+      eyebrow="Enterprise Services"
+      title="Enterprise Services"
+      image={imgEnterprise}
+      imagePos="40% 50%"
+      imageAlt="A recruiter posting a new job and reviewing candidate profiles on JobBay"
+      blocks={[
+        { icon: IconSearch, title: "Resume Search",
+          body: "Jobbay.in is a technology-driven candidate search platform that connects enterprises with aspiring, certified and qualified fresher talent across multiple geographies. Through institute-supported resume creation and profile data management, Jobbay builds a structured online talent pool that enables recruiters to discover, search and shortlist suitable candidates based on their hiring requirements. By providing access to emerging talent beyond traditional campus recruitment channels, Jobbay helps organisations build an early-career talent pipeline efficiently. Recruiters can register or subscribe to access the candidate database and connect with the next generation of skilled professionals." },
+        { icon: IconBriefcase, title: "Job Posting",
+          body: "Jobbay.in provides recruiters with a convenient platform to publish job openings and connect with a wider pool of potential candidates, including passive job seekers. By increasing job visibility across its talent network, the platform helps organisations attract relevant applications quickly. Recruiters can review, screen and shortlist candidates based on their specific hiring requirements, improving the efficiency of the recruitment process. Jobbay simplifies job posting and candidate discovery, enabling recruiters to reach the right talent with greater ease." },
+        { icon: IconTrend, title: "Ads",
+          body: "Jobbay.in helps enterprises strengthen their employer brand and attract quality talent through targeted advertising solutions. By promoting your organisation's professional profile, workplace culture and career opportunities, the platform increases brand visibility among relevant job seekers. These promotional campaigns help organisations build awareness, establish trust and engage potential candidates, making it easier to attract skilled and motivated professionals who align with their business needs." },
       ]}
-      cta={{
-        title: "Partner With Us",
-        body: [
-          "Let us help you connect with candidates who match your organization's recruitment needs.",
-          "Register as an employer, publish your vacancies, and explore our recruitment services to support your hiring objectives.",
-        ],
-        primary: "Register as an employer",
-      }}>
-
-      <Band eyebrow="What we offer" title="Our Recruitment Services">
-        <NumberedGrid items={[
-          ["Job Posting Services", "Publish job vacancies on our platform and reach candidates actively looking for employment opportunities. Employers can provide job descriptions, required qualifications, skills, experience, location, and other relevant details."],
-          ["Candidate Database Access", "Explore candidate profiles and resumes to identify individuals whose qualifications, experience, and skills align with your recruitment requirements, subject to the selected service plan and applicable privacy permissions."],
-          ["Resume Search and Shortlisting", "Search available candidate profiles using relevant criteria such as skills, qualifications, experience, industry, and location. Shortlist suitable candidates for further evaluation."],
-          ["Recruitment Assistance", "Receive support with identifying potential candidates, reviewing applications, and coordinating recruitment activities according to your organization's requirements and the services selected."],
-          ["Bulk Hiring Solutions", "Support recruitment campaigns involving multiple vacancies across departments, locations, and experience levels. Our platform can help employers attract candidates for large-scale hiring requirements."],
-          ["Employer Branding", "Showcase your organization, workplace culture, company profile, and career opportunities to help candidates understand your business and employment offerings."],
-          ["Featured Job Listings", "Increase the visibility of selected vacancies through featured or sponsored job listings, helping employers promote priority openings on designated sections of our platform."],
-          ["Recruitment Campaigns", "Promote specific vacancies or hiring initiatives through customized campaigns designed around your target candidate profiles, hiring locations, and recruitment objectives."],
-        ]} />
-      </Band>
-
-      <Band tinted eyebrow="Coverage" title="Industries We Serve"
-            intro="Our recruitment platform can support hiring requirements across various sectors, including:">
-        <TickList items={[
-          "Information Technology and Software Development",
-          "Banking, Financial Services, and Insurance",
-          "Manufacturing and Engineering",
-          "Healthcare and Pharmaceuticals",
-          "Education and Training",
-          "Construction and Infrastructure",
-          "Sales and Marketing",
-          "Finance, Accounting, and Administration",
-          "Human Resources and Recruitment",
-          "Logistics, Supply Chain, and Operations",
-        ]} />
-      </Band>
-
-      <Band narrow eyebrow="How it works" title="Our Recruitment Process">
-        <Steps items={[
-          ["Understand Hiring Requirements", "We collect relevant information about the job role, required qualifications, experience, technical skills, location, and hiring timelines."],
-          ["Publish Job Opportunities", "The employer's vacancies are published on our platform with the relevant job details."],
-          ["Attract Potential Candidates", "Candidates can discover the published vacancies and submit applications through the available application process."],
-          ["Review and Shortlist Applications", "Employers can review applications and identify candidates who meet their recruitment criteria."],
-          ["Interview and Selection", "Employers coordinate interviews, conduct assessments, and make hiring decisions based on their selection criteria."],
-          ["Complete the Hiring Process", "The employer proceeds with offer discussions, documentation, and onboarding for the selected candidate."],
-        ]} />
-      </Band>
-
-      <Band tinted eyebrow="The case for it" title="Why Choose Our Recruitment Services?">
-        <TickList items={[
-          "Access to candidates across multiple industries and experience levels.",
-          "Convenient job posting and application management.",
-          "Candidate search and resume discovery options.",
-          "Flexible recruitment services for different hiring requirements.",
-          "Promotional options for priority vacancies.",
-          "Support for individual and bulk recruitment needs.",
-          "A centralized platform for connecting employers and job seekers.",
-        ]} />
-      </Band>
-
-      <Band narrow eyebrow="Any size" title="Recruitment Solutions for Every Business">
-        <div className="space-y-4 text-[16px] leading-[1.75] text-slate-700">
-          <p>
-            We understand that every organization has unique hiring requirements. Our recruitment
-            services are designed to accommodate different business sizes, recruitment volumes,
-            and workforce needs.
-          </p>
-          <p>
-            Whether you need to hire a single professional, build a specialized technical team, or
-            recruit employees for multiple locations, JobBay provides a platform to help you
-            connect with potential talent.
-          </p>
-        </div>
-      </Band>
-    </ServiceShell>
+    />
   );
 }
 
 /* =====================================================================
-   3. JOB SEARCH
+   3. JOB SEEKERS SERVICES
    ===================================================================== */
 export function JobSearchService() {
   return (
     <ServiceShell
-      title="Discover Opportunities. Build Your Career."
-      lede={[
-        "Welcome to JobBay, your destination for exploring career opportunities and connecting with potential employers.",
-        "We make job searching easier by providing a platform where job seekers can explore vacancies across industries, discover opportunities that match their skills and experience, and take the next step in their professional journey.",
-        "Whether you are a fresher looking for your first job, an experienced professional seeking career growth, or someone planning a career change, our platform helps you explore employment opportunities in one convenient place.",
+      eyebrow="Job Seekers Services"
+      title="Job Seekers"
+      image={imgJobseeker}
+      imageAlt="Skilled professionals in electrical, electronics, manufacturing, automotive and healthcare roles checking jobs on their devices"
+      blocks={[
+        { icon: IconDoc, title: "Build Resume",
+          body: "Jobbay.in partners with educational and skill-development institutes to connect emerging talent with enterprise career opportunities. The platform transforms your academic achievements, course certifications and skills into a professional resume that showcases your capabilities." },
+        { icon: IconSend, title: "Jobs & Apply",
+          body: "Your profile becomes visible to enterprises seeking qualified and trained candidates across different industries and geographies. Discover relevant job opportunities shared by recruiters and receive greater exposure to potential employers. With easy profile access and a simplified application process, Jobbay helps you take the next step towards building your career." },
       ]}
-      cta={{
-        title: "Start Your Job Search Today",
-        body: [
-          "Your next career opportunity could begin with the right search. Create your profile, explore available vacancies, and discover opportunities that align with your skills, qualifications, and professional ambitions.",
-          "Whether you are beginning your career or looking for your next professional challenge, JobBay is here to support your job search journey.",
-        ],
-        primary: "Create your profile",
-      }}>
+    />
+  );
+}
 
-      <Band eyebrow="What we offer" title="Our Job Search Services">
-        <NumberedGrid items={[
-          ["Search Jobs", "Explore job opportunities across multiple industries, job roles, experience levels, and locations. Find vacancies based on your qualifications, skills, interests, and career objectives."],
-          ["Advanced Job Search", "Refine your search using relevant filters such as job title, location, industry, experience, salary range, employment type, and required skills."],
-          ["Resume Upload", "Create your candidate profile and upload your resume to showcase your qualifications, professional experience, technical skills, and achievements."],
-          ["Job Recommendations", "Discover job opportunities based on your profile information, skills, qualifications, and professional interests, where recommendation features are available."],
-          ["Latest Job Notifications", "Stay informed about newly published job opportunities through available alerts and notifications. Receive updates based on your selected preferences."],
-          ["Fresher Job Opportunities", "Explore entry-level positions, internships, graduate trainee programs, and opportunities designed for candidates beginning their careers."],
-          ["Experienced Professional Jobs", "Discover opportunities for experienced professionals across technical, managerial, administrative, and specialized business functions."],
-          ["Remote and Work-from-Home Jobs", "Explore remote, hybrid, and work-from-home opportunities where offered by employers."],
-          ["Walk-in Interview Opportunities", "Find information about walk-in interviews, recruitment drives, interview dates, venues, and eligibility requirements when provided by employers."],
-          ["Career Opportunities by Industry", "Explore job openings across different sectors and identify opportunities aligned with your professional background and career goals."],
-        ]} />
-      </Band>
-
-      <Band tinted eyebrow="Coverage" title="Jobs Across Multiple Industries"
-            intro="Our job portal aims to bring together opportunities from a wide range of industries, including:">
-        <TickList items={[
-          "Information Technology and Software Development",
-          "Banking, Finance, and Accounting",
-          "Engineering and Manufacturing",
-          "Healthcare and Pharmaceuticals",
-          "Sales and Marketing",
-          "Human Resources and Administration",
-          "Construction and Infrastructure",
-          "Education and Training",
-          "Logistics and Supply Chain",
-          "Customer Support and Operations",
-        ]} />
-      </Band>
-
-      <Band narrow eyebrow="How it works" title="How Our Job Search Platform Works">
-        <Steps items={[
-          ["Create Your Profile", "Register on our platform and provide your basic details, educational qualifications, work experience, and professional skills."],
-          ["Upload Your Resume", "Upload your latest resume to present your professional background and qualifications to potential employers."],
-          ["Search for Jobs", "Explore available vacancies using job titles, skills, industries, locations, and other search filters."],
-          ["Apply for Suitable Opportunities", "Review job descriptions, check eligibility requirements, and apply for positions that match your interests and qualifications."],
-          ["Track Your Applications", "Use the available application management features to monitor application status and stay updated on recruitment progress."],
-          ["Connect with Employers", "Respond to employer communications and participate in interviews or further selection activities as required."],
-        ]} />
-      </Band>
-
-      <Band tinted eyebrow="The case for it" title="Why Use Our Job Search Services?">
-        <TickList items={[
-          "Explore job opportunities from different industries.",
-          "Search vacancies by location, skills, and experience.",
-          "Discover opportunities for freshers and experienced professionals.",
-          "Create a professional candidate profile.",
-          "Upload and manage your resume.",
-          "Apply for relevant job openings through a convenient platform.",
-          "Access job alerts and recommendations where available.",
-          "Explore opportunities to support your long-term career development.",
-        ]} />
-      </Band>
-    </ServiceShell>
+/* =====================================================================
+   4. INSTITUTIONAL SERVICES
+   ===================================================================== */
+export function InstituteServices() {
+  return (
+    <ServiceShell
+      eyebrow="Institute Services"
+      title="Institutional Services"
+      image={imgInstitute}
+      imageAlt="An institute placement cell and JobBay signing a campus placement partnership"
+      lede={[
+        "Jobbay.in partners with educational and skill-development institutes to bridge the gap between academic learning and industry employment opportunities. The platform enables institutes to showcase their courses, skills training and achievements in alignment with evolving industry requirements. Through institute promotion and targeted advertising, Jobbay helps institutions increase their visibility and reach aspiring students across geographies. By transforming student achievements and certifications into professional resumes and showcasing them to enterprises, Jobbay supports placement opportunities and strengthens institutional credibility. Partnering with Jobbay provides institutes with an opportunity to enhance student employability, improve enrolment appeal and build stronger connections with the corporate hiring ecosystem.",
+      ]}
+    />
   );
 }

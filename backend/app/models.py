@@ -581,6 +581,30 @@ class PaymentOrder(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
+class ContactMessage(Base):
+    """A message sent from the public Contact page.
+
+    Stored before it is emailed, so nothing is lost if the email provider is
+    down or the daily quota is used up — the team can still read it here.
+    """
+    __tablename__ = "contact_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    reference = Column(String(20), unique=True, index=True, nullable=False)
+    name = Column(String(80), nullable=False)
+    email = Column(String(255), nullable=False, index=True)
+    phone = Column(String(20))
+    role = Column(String(20))            # jobseeker | recruiter | institute | other
+    topic = Column(String(30))           # feedback | support | partnership | billing | other
+    subject = Column(String(120), nullable=False)
+    message = Column(Text, nullable=False)
+    ip = Column(String(64))
+    user_agent = Column(String(300))
+    email_status = Column(String(20), default="pending")   # sent | failed | console | pending
+    email_error = Column(String(400))
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
 class PaymentEvent(Base):
     """Every webhook Cashfree delivered, kept for audit and de-duplication.
 

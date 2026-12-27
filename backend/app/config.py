@@ -181,6 +181,11 @@ class Settings(BaseSettings):
     # Minutes a Cashfree order stays payable before it expires.
     PAYMENT_ORDER_EXPIRY_MINUTES: int = 30
 
+    # --- Contact form ---
+    # Inbox that receives Contact-page messages. Empty = fall back to
+    # BREVO_SENDER_EMAIL, then EMAIL_FROM. Comma-separate for several inboxes.
+    CONTACT_INBOX_EMAIL: str = ""
+
     # --- App ---
     APP_NAME: str = "JobBay"
     FRONTEND_URL: str = "http://localhost:5173"

@@ -1,9 +1,10 @@
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import About from "./pages/About";
-import { Promotions, RecruitmentServices, JobSearchService } from "./pages/Services";
+import Contact from "./pages/Contact";
+import { Promotions, RecruitmentServices, JobSearchService, InstituteServices } from "./pages/Services";
 import Login from "./pages/Login";
-import { ChangePassword, Register, StaticPage, ForgotPassword, ResetPassword } from "./pages/Misc";
+import { ChangePassword, Register, ForgotPassword, ResetPassword } from "./pages/Misc";
 import { ProtectedRoute } from "./components/ui";
 import JobSeeker from "./pages/jobseeker/JobSeeker";
 import Enterprise from "./pages/enterprise/Enterprise";
@@ -29,11 +30,8 @@ export default function App() {
       <Route path="/services/promotions"  element={<Promotions />} />
       <Route path="/services/recruitment" element={<RecruitmentServices />} />
       <Route path="/services/job-search"  element={<JobSearchService />} />
-      <Route path="/contact" element={
-        <StaticPage title="Contact us">
-          <p>Email: support@jobbay.com · Phone: +91-00000-00000</p>
-        </StaticPage>
-      } />
+      <Route path="/services/institute"   element={<InstituteServices />} />
+      <Route path="/contact" element={<Contact />} />
 
       {/* Role dashboards */}
       <Route path="/jobseeker/*" element={
