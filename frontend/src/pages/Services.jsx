@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader";
 import { IconCheck, IconSparkle, IconBriefcase, IconSearch, IconBuilding, IconUser, IconDoc, IconTrend, IconSend } from "../components/icons";
 import imgEnterprise from "../assets/services/enterprise.webp";
@@ -32,11 +32,11 @@ const TABS = [
 function ServiceTabs() {
   return (
     <nav aria-label="Services"
-         className="mx-auto flex w-full max-w-3xl gap-1 overflow-x-auto rounded-2xl bg-white/90 p-1.5 shadow-[0_12px_30px_-18px_rgba(30,27,75,.45)] ring-1 ring-slate-200 backdrop-blur">
+         className="mx-auto flex w-full max-w-2xl shrink-0 gap-1 overflow-x-auto rounded-2xl bg-white/90 p-1 shadow-[0_12px_30px_-18px_rgba(30,27,75,.45)] ring-1 ring-slate-200 backdrop-blur">
       {TABS.map(({ to, label, short, icon: Icon }) => (
         <NavLink key={to} to={to}
                  className={({ isActive }) =>
-                   `flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2.5 text-[12.5px] sm:gap-2 sm:px-3 sm:text-[13.5px] font-semibold transition-all duration-200
+                   `flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[12.5px] sm:gap-2 sm:px-3 sm:text-[13px] font-semibold transition-all duration-200
                     ${isActive ? "bg-gradient-to-r from-navy to-violet-600 text-white shadow-md"
                                : "text-slate-600 hover:bg-slate-50 hover:text-navy"}`}>
           <Icon size={16} />
@@ -44,6 +44,47 @@ function ServiceTabs() {
           <span className="hidden sm:inline">{label}</span>
         </NavLink>
       ))}
+    </nav>
+  );
+}
+
+/* Dots + arrows under the boxes to move between the three services.
+   The keyboard's left / right arrow keys do the same. */
+function ServicePager() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const i = Math.max(0, TABS.findIndex((t) => t.to === pathname));
+  const prev = TABS[(i + TABS.length - 1) % TABS.length];
+  const next = TABS[(i + 1) % TABS.length];
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (["input", "textarea", "select"].includes(tag) || e.target?.isContentEditable) return;
+      if (e.key === "ArrowLeft") navigate(prev.to);
+      if (e.key === "ArrowRight") navigate(next.to);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate, prev.to, next.to]);
+
+  const arrow = "flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 transition-all hover:-translate-y-0.5 hover:text-navy hover:shadow-md hover:ring-navy-200";
+  return (
+    <nav aria-label="Switch service" className="flex shrink-0 items-center justify-center gap-3">
+      <Link to={prev.to} aria-label={`Previous: ${prev.label}`} title={prev.label} className={arrow}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+      </Link>
+      <div className="flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-2.5 shadow-sm ring-1 ring-slate-200">
+        {TABS.map((t, k) => (
+          <Link key={t.to} to={t.to} aria-label={t.label} title={t.label} aria-current={k === i ? "page" : undefined}
+                className={`block h-2.5 rounded-full transition-all duration-300
+                  ${k === i ? "w-8 bg-gradient-to-r from-navy to-violet-600" : "w-2.5 bg-slate-300 hover:bg-slate-400"}`} />
+        ))}
+      </div>
+      <Link to={next.to} aria-label={`Next: ${next.label}`} title={next.label} className={arrow}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+      </Link>
     </nav>
   );
 }
@@ -68,37 +109,32 @@ function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt,
     <div className="min-h-screen bg-white">
       <SiteHeader />
 
-      <section className="relative overflow-hidden border-b border-slate-100">
+      <section className={`relative overflow-hidden border-b border-slate-100
+        `}>
         <HeroBackdrop />
-        <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-8 sm:px-6 lg:pb-16">
-          <ServiceTabs />
+        <div className={`relative mx-auto w-full max-w-6xl px-5 sm:px-6
+          ${image ? "pb-5 pt-3" : "pb-14 pt-8 lg:pb-16"}`}>
+          {image ? <ServicePager /> : <ServiceTabs />}
 
           {image ? (
             <>
-              <div className="pay-fade mt-10 flex flex-col items-center text-center">
-                <span className="inline-flex items-center gap-2 rounded-full bg-brandgreen-50 px-3 py-1 ring-1 ring-inset ring-brandgreen-100">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brandgreen" />
-                  <Eyebrow>{eyebrow}</Eyebrow>
-                </span>
-                <h1 className="mt-4 text-[32px] font-extrabold leading-[1.1] tracking-tight text-slate-900 sm:text-[42px]">
-                  {title}
-                </h1>
-                <span aria-hidden="true" className="mt-5 block h-1 w-16 rounded-full bg-gradient-to-r from-navy to-brandgreen" />
-              </div>
-
               {/* Two boxes, always the same height: text (left), picture (right). */}
-              <div className="mt-9 grid items-stretch gap-8 lg:grid-cols-2 lg:gap-10">
-                <div className="pay-fade relative flex flex-col overflow-hidden rounded-[32px] border border-white bg-white/90 p-6 shadow-[0_40px_80px_-40px_rgba(30,27,75,.45)] ring-1 ring-slate-200/70 backdrop-blur-sm sm:p-9">
+              <div className="mt-3 grid items-stretch gap-6 [--svc-box:400px] lg:grid-cols-2 lg:gap-7">
+                <div className="pay-fade relative flex flex-col overflow-hidden rounded-[28px] border border-white bg-white/90 p-5 shadow-[0_40px_80px_-40px_rgba(30,27,75,.45)] ring-1 ring-slate-200/70 backdrop-blur-sm sm:px-6 lg:min-h-[var(--svc-box)]">
                   <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-navy via-violet-500 to-brandgreen" />
                   <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gradient-to-br from-navy-100/60 to-transparent" />
+                  <h1 className="relative mb-2.5 flex shrink-0 items-center gap-2.5 text-[15px] font-bold tracking-tight text-slate-800">
+                    <span aria-hidden="true" className="h-4 w-1 rounded-full bg-gradient-to-b from-navy to-brandgreen" />
+                    {title}
+                  </h1>
 
                   {blocks.length > 0 && (
                     <div role="tablist" aria-label={title}
-                         className="relative flex gap-1 overflow-x-auto rounded-2xl bg-slate-100/90 p-1.5 ring-1 ring-inset ring-slate-200/70">
+                         className="relative flex shrink-0 gap-1 overflow-x-auto rounded-2xl bg-slate-100/90 p-1 ring-1 ring-inset ring-slate-200/70">
                       {blocks.map(({ icon: Icon, title: t }, i) => (
                         <button key={t} type="button" role="tab" id={`svc-tab-${i}`} aria-controls={`svc-panel-${i}`}
                                 aria-selected={i === active} onClick={() => setActive(i)}
-                                className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2 py-2.5 text-[12.5px] font-semibold transition-all duration-200 sm:px-3 sm:text-[13.5px]
+                                className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-2 py-2 text-[12.5px] font-semibold transition-all duration-200 sm:px-3 sm:text-[13px]
                                   ${i === active ? "bg-white text-navy shadow-[0_6px_16px_-8px_rgba(30,27,75,.45)] ring-1 ring-slate-200"
                                                  : "text-slate-500 hover:text-navy"}`}>
                           <span className={`hidden h-6 w-6 items-center justify-center rounded-lg transition-colors sm:flex
@@ -116,21 +152,15 @@ function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt,
                   <div className="relative grid flex-1 content-center">
                     {blocks.map(({ icon: Icon, title: t, body }, i) => (
                       <div key={t} role="tabpanel" id={`svc-panel-${i}`} aria-labelledby={`svc-tab-${i}`} aria-hidden={i !== active}
-                           className={`self-center pt-7 [grid-area:1/1] transition-all duration-500
+                           className={`self-center pt-2.5 [grid-area:1/1] transition-all duration-500
                              ${i === active ? "translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0"}`}>
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-navy to-violet-600 text-white shadow-lg shadow-navy/25">
-                            <Icon size={20} />
-                          </span>
-                          <h2 className="text-[22px] font-extrabold tracking-tight text-slate-900">{t}</h2>
-                        </div>
-                        <p className="mt-4 border-l-2 border-navy-100 pl-4 text-[16px] leading-[1.85] text-slate-700">{body}</p>
+                        <p className="border-l-2 border-navy-100 pl-4 text-[14px] leading-[1.65] text-slate-700">{body}</p>
                       </div>
                     ))}
                     {lede.length > 0 && (
-                      <div className="self-center [grid-area:1/1]">
+                      <div className="self-center pt-2.5 [grid-area:1/1]">
                         {lede.map((p, i) => (
-                          <p key={i} className="text-[16px] leading-[1.85] text-slate-700 first-letter:float-left first-letter:mr-2 first-letter:text-[52px] first-letter:font-extrabold first-letter:leading-[0.9] first-letter:text-navy">
+                          <p key={i} className="border-l-2 border-navy-100 pl-4 text-[14px] leading-[1.65] text-slate-700">
                             {p}
                           </p>
                         ))}
@@ -144,7 +174,7 @@ function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt,
                   <div aria-hidden="true" className="absolute -inset-4 rounded-[40px] bg-gradient-to-br from-navy/25 via-violet-400/15 to-brandgreen/25 blur-2xl" />
                   <div aria-hidden="true" className="absolute -right-3 -top-3 h-28 w-28 rounded-[28px] bg-gradient-to-br from-brandgreen/45 to-transparent" />
                   <div aria-hidden="true" className="absolute -bottom-3 -left-3 h-28 w-28 rounded-[28px] bg-gradient-to-tr from-navy/35 to-transparent" />
-                  <div className="relative h-full rounded-[32px] bg-white p-2 shadow-[0_40px_80px_-35px_rgba(30,27,75,.55)] ring-1 ring-slate-200/80">
+                  <div className="relative h-full rounded-[28px] bg-white p-2 shadow-[0_40px_80px_-35px_rgba(30,27,75,.55)] ring-1 ring-slate-200/80">
                     <div className="relative aspect-[16/10] h-full overflow-hidden rounded-[26px] lg:aspect-auto">
                       <img src={image} width="1344" height="756" loading="eager" decoding="async" alt={imageAlt}
                            style={{ objectPosition: imagePos }}
@@ -184,7 +214,7 @@ function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt,
         </section>
       )}
 
-      <footer className="border-t border-slate-100 py-8 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
         <Link to="/" className="font-medium text-navy hover:underline">← Back to home</Link>
       </footer>
     </div>

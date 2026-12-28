@@ -23,7 +23,6 @@ const SERVICES = [
   { to: "/services/recruitment", label: "Enterprise Services" },
   { to: "/services/institute",   label: "Institute Services" },
   { to: "/services/job-search",  label: "Job Seekers Services" },
-  { to: "/services/promotions",  label: "Promotions" },
 ];
 
 const LOGINS = [

@@ -33,14 +33,14 @@ test.describe("Every public page opens without errors", () => {
 test.describe("Services tabs", () => {
   test("Enterprise, Institute and Job Seekers tabs each show their own text and picture", async ({ page }) => {
     await open(page, "/services/recruitment");
-    const tabs = page.getByRole("navigation", { name: "Services" });
+    const tabs = page.getByRole("navigation", { name: "Switch service" });
     const cases = [
       ["Enterprise Services", /services\/recruitment$/, "Enterprise Services", /recruiter posting a new job/i],
       ["Institute Services", /services\/institute$/, "Institutional Services", /campus placement partnership/i],
       ["Job Seekers Services", /services\/job-search$/, "Job Seekers", /skilled professionals/i],
     ];
     for (const [tab, url, heading, alt] of cases) {
-      await tabs.getByRole("link", { name: tab }).click();
+      await tabs.getByRole("link", { name: tab, exact: true }).click();
       await expect(page).toHaveURL(url);
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
       const img = page.getByRole("img", { name: alt });
@@ -71,6 +71,22 @@ test.describe("Services tabs", () => {
     await expect(page.getByRole("tabpanel").filter({ hasText: /Jobbay helps you take the next step towards building your career/ })).toBeVisible();
     await open(page, "/services/institute");
     await expect(page.getByText(/bridge the gap between academic learning and industry employment opportunities/)).toBeVisible();
+  });
+
+  test("Dots and arrows switch services; no top tab bar; no Promotions in the menu", async ({ page }) => {
+    await open(page, "/services/recruitment");
+    await expect(page.getByRole("navigation", { name: "Services" })).toHaveCount(0);
+    const pager = page.getByRole("navigation", { name: "Switch service" });
+    await pager.getByRole("link", { name: /^Next:/ }).click();
+    await expect(page).toHaveURL(/services\/institute$/);
+    await pager.getByRole("link", { name: /^Previous:/ }).click();
+    await expect(page).toHaveURL(/services\/recruitment$/);
+    await page.locator("body").press("ArrowRight");
+    await expect(page).toHaveURL(/services\/institute$/);
+    await page.locator("button[aria-haspopup=menu]", { hasText: /services/i }).first().click();
+    const menu = page.getByRole("menu", { name: /services/i });
+    await expect(menu.getByRole("menuitem", { name: /Enterprise Services/ })).toBeVisible();
+    await expect(menu.getByRole("menuitem", { name: /Promotions/ })).toHaveCount(0);
   });
 
   test("Text box and picture box are the same height on desktop", async ({ page }) => {

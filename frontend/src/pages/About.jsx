@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader";
-import { IconUser, IconBriefcase, IconBuilding, IconSparkle, IconSearch,
-         IconTrend, IconDoc } from "../components/icons";
+import { IconUser, IconBriefcase, IconBuilding, IconSearch, IconDoc } from "../components/icons";
 import aboutPortal from "../assets/about/about-portal.webp";
 
 /* Sections from "Building Talent Ecosystems" to the end of the page are kept
@@ -23,43 +22,46 @@ const SHOW_EXTENDED_SECTIONS = false;
  */
 export default function About() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="flex min-h-screen flex-col bg-white">
       <SiteHeader />
 
       {/* ---------------- Lede ----------------
           Same design as the Services pages: heading centred above two boxes
           of exactly the same height — text (left) and picture (right). */}
-      <section className="relative overflow-hidden border-b border-slate-100">
+      {/* ---------------- Lede + Vision / Mission ----------------
+          One screen on desktop, like the Services pages: the heading on one
+          line, two boxes of the same size (text | picture), then Vision and
+          Mission side by side. */}
+      <section className="relative flex flex-1 flex-col overflow-hidden border-b border-slate-100">
         <div className="absolute inset-0 bg-gradient-to-b from-navy-50/80 via-white to-white" />
         <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-navy-100/60 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-brandgreen-100/60 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#c7d2fe_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
 
-        <div className="relative mx-auto max-w-6xl px-5 pb-14 pt-10 sm:px-6 lg:pb-16 lg:pt-12">
+        <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-3 pt-3 sm:px-6">
           <div className="pay-fade flex flex-col items-center text-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-brandgreen-50 px-3 py-1 ring-1 ring-inset ring-brandgreen-100">
+            <span className="inline-flex items-center gap-2 rounded-full bg-brandgreen-50 px-3 py-0.5 ring-1 ring-inset ring-brandgreen-100">
               <span className="h-1.5 w-1.5 rounded-full bg-brandgreen" />
               <Eyebrow>About Us</Eyebrow>
             </span>
-            <h1 className="mt-4 max-w-4xl text-[32px] font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-[42px]">
+            <h1 className="mt-2 text-[26px] font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-[28px] lg:whitespace-nowrap">
               Connecting Talent.{" "}
               <span className="bg-gradient-to-r from-navy to-violet-600 bg-clip-text text-transparent">Empowering Careers.</span>{" "}
               Enabling Opportunities.
             </h1>
-            <span aria-hidden="true" className="mt-5 block h-1 w-16 rounded-full bg-gradient-to-r from-navy to-brandgreen" />
           </div>
 
-          <div className="mt-9 grid items-stretch gap-8 lg:grid-cols-2 lg:gap-10">
+          <div className="mt-3 grid flex-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-7">
             {/* text box */}
-            <div className="pay-fade relative flex flex-col justify-center overflow-hidden rounded-[32px] border border-white bg-white/90 p-7 shadow-[0_40px_80px_-40px_rgba(30,27,75,.45)] ring-1 ring-slate-200/70 backdrop-blur-sm sm:p-10 lg:min-h-[560px]">
+            <div className="pay-fade relative flex flex-col justify-center overflow-hidden rounded-[28px] border border-white bg-white/90 p-5 shadow-[0_40px_80px_-40px_rgba(30,27,75,.45)] ring-1 ring-slate-200/70 backdrop-blur-sm sm:px-7 sm:py-4 lg:min-h-[240px]">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-navy via-violet-500 to-brandgreen" />
               <span aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gradient-to-br from-navy-100/60 to-transparent" />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-8 right-6 select-none font-serif text-[180px] leading-none text-navy/[0.06]">&rdquo;</span>
-              <div className="relative">
-                <p className="text-[17px] leading-[1.85] text-slate-700 first-letter:float-left first-letter:mr-2 first-letter:text-[56px] first-letter:font-extrabold first-letter:leading-[0.9] first-letter:text-navy">
+              <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 right-5 select-none font-serif text-[140px] leading-none text-navy/[0.06]">&rdquo;</span>
+              <div className="relative space-y-3">
+                <p className="border-l-2 border-navy-100 pl-4 text-[14px] leading-[1.65] text-slate-700">
                   We are a group of passionate Human Resource and Technology professionals united by a common vision – to make employment opportunities accessible to every potential resource and help organizations discover the right talent.
                 </p>
-                <p className="mt-5 border-l-2 border-navy-100 pl-4 text-[17px] leading-[1.85] text-slate-700">
+                <p className="border-l-2 border-navy-100 pl-4 text-[14px] leading-[1.65] text-slate-700">
                   We believe that talent exists everywhere, but access to the right opportunities, industry exposure, and employment channels is not always equal. Our platform is designed to bridge this gap through technology, industry collaboration, and a structured talent discovery model.
                 </p>
               </div>
@@ -68,37 +70,30 @@ export default function About() {
             {/* picture box — same frame as the Services pages */}
             <figure className="pay-fade group relative">
               <div aria-hidden="true" className="absolute -inset-4 rounded-[40px] bg-gradient-to-br from-navy/25 via-violet-400/15 to-brandgreen/25 blur-2xl" />
-              <div aria-hidden="true" className="absolute -right-3 -top-3 h-28 w-28 rounded-[28px] bg-gradient-to-br from-brandgreen/45 to-transparent" />
-              <div aria-hidden="true" className="absolute -bottom-3 -left-3 h-28 w-28 rounded-[28px] bg-gradient-to-tr from-navy/35 to-transparent" />
-              <div className="relative h-full rounded-[32px] bg-white p-2 shadow-[0_40px_80px_-35px_rgba(30,27,75,.55)] ring-1 ring-slate-200/80">
-                <div className="relative h-full overflow-hidden rounded-[26px]">
-                  {/* Phones/tablets: whole picture at its natural height.
-                      Desktop: fills the box (anchored to the top) so both boxes match. */}
+              <div aria-hidden="true" className="absolute -right-3 -top-3 h-24 w-24 rounded-[26px] bg-gradient-to-br from-brandgreen/45 to-transparent" />
+              <div aria-hidden="true" className="absolute -bottom-3 -left-3 h-24 w-24 rounded-[26px] bg-gradient-to-tr from-navy/35 to-transparent" />
+              <div className="relative h-full rounded-[28px] bg-white p-2 shadow-[0_40px_80px_-35px_rgba(30,27,75,.55)] ring-1 ring-slate-200/80">
+                <div className="relative h-full overflow-hidden rounded-[22px]">
+                  {/* Phones/tablets: whole picture. Desktop: fills the box,
+                      anchored to the bottom so both photos and the banner show. */}
                   <img src={aboutPortal} width="864" height="1044" loading="eager" decoding="async"
                        alt="Recruiters searching candidates and job seekers searching jobs on one portal"
-                       className="block h-auto w-full object-cover object-top transition-transform duration-[1200ms] ease-out group-hover:scale-105 lg:absolute lg:inset-0 lg:h-full" />
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/20 via-transparent to-transparent" />
-                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[26px] ring-1 ring-inset ring-white/30" />
+                       className="block h-auto w-full object-cover object-[50%_86%] transition-transform duration-[1200ms] ease-out group-hover:scale-105 lg:absolute lg:inset-0 lg:h-full" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/30" />
                 </div>
               </div>
             </figure>
           </div>
-        </div>
-      </section>
 
-      {/* ---------------- Vision / Mission ---------------- */}
-      <section className="border-b border-slate-100 bg-slate-50/60 py-16">
-        <div className="mx-auto grid max-w-6xl gap-4 px-6">
-          <Pillar icon={IconSparkle} title="Our Vision">
-            To build an inclusive employment ecosystem that connects every potential resource to
-            meaningful employment opportunities, irrespective of their educational background,
-            location, or career stage.
-          </Pillar>
-          <Pillar icon={IconTrend} title="Our Mission">
-            To create a technology-driven platform that identifies, develops, profiles, and presents
-            niche-skilled resources to potential employers, making talent discovery faster, smarter,
-            and more accessible.
-          </Pillar>
+          {/* Vision and Mission: plain text, side by side on one line */}
+          <div className="pay-fade mt-5 grid gap-4 border-t border-slate-200 pt-4 md:grid-cols-2 md:gap-0 md:divide-x md:divide-slate-200">
+            <Pillar title="Our Vision">
+              To build an inclusive employment ecosystem that connects every potential resource to meaningful employment opportunities, irrespective of their educational background, location, or career stage.
+            </Pillar>
+            <Pillar title="Our Mission">
+              To create a technology-driven platform that identifies, develops, profiles, and presents niche-skilled resources to potential employers, making talent discovery faster, smarter, and more accessible.
+            </Pillar>
+          </div>
         </div>
       </section>
 
@@ -214,7 +209,7 @@ export default function About() {
       </section>
       </>)}
 
-      <footer className="border-t border-slate-100 py-8 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-100 py-3 text-center text-xs text-slate-400">
         <Link to="/" className="font-medium text-navy hover:underline">← Back to home</Link>
       </footer>
     </div>
@@ -247,17 +242,21 @@ function Section({ eyebrow, title, children }) {
   );
 }
 
-/* One row: icon and title on the left, the statement on the same line to the right. */
+/* Plain statement: a small label above one paragraph. No card, no icon. */
 function Pillar({ icon: Icon, title, children }) {
+  // "Our Vision: …" — the title runs straight into its text, one paragraph.
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-card zoom hover:border-navy-200 sm:flex-row sm:items-center sm:gap-6">
-      <div className="flex shrink-0 items-center gap-3 sm:w-48">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brandgreen-50 text-brandgreen-600">
-          <Icon size={20} />
+    <div className="flex items-start gap-3 md:px-6 md:first:pl-0 md:last:pr-0">
+      {Icon ? (
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-navy to-violet-600 text-white shadow-sm">
+          <Icon size={14} />
         </span>
-        <h3 className="text-xl font-extrabold tracking-tight text-slate-900">{title}</h3>
-      </div>
-      <p className="text-[15px] leading-relaxed text-slate-700 sm:border-l sm:border-slate-100 sm:pl-6">{children}</p>
+      ) : (
+        <span aria-hidden="true" className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full bg-gradient-to-br from-navy via-violet-500 to-brandgreen ring-4 ring-violet-100" />
+      )}
+      <p className="text-[14px] leading-[1.65] text-slate-700">
+        <span className="font-extrabold text-navy">{title}:</span>{" "}{children}
+      </p>
     </div>
   );
 }
