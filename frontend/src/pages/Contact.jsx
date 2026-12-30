@@ -125,75 +125,68 @@ export default function Contact() {
         {/* faint grey grid that fades out — texture without colour */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(15,23,42,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,.045)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
 
-        <div className="pay-fade relative mx-auto flex max-w-4xl flex-col items-center px-5 pb-12 pt-14 text-center sm:px-6 lg:pt-16">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 shadow-sm ring-1 ring-inset ring-slate-200">
+        <div className="pay-fade relative mx-auto flex max-w-4xl flex-col items-center px-5 pb-3 pt-3 text-center sm:px-6">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1 shadow-sm ring-1 ring-inset ring-slate-200">
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brandgreen opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-brandgreen" /></span>
-            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600">Contact Us</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-600">Write to us</span>
           </span>
-          <h1 className="mt-5 text-[34px] font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-[48px]">
+          <h1 className="mt-2 text-[26px] font-extrabold leading-[1.15] tracking-tight text-slate-900 sm:text-[28px]">
             We&rsquo;d love to <span className="bg-gradient-to-r from-navy via-violet-600 to-brandgreen bg-clip-text text-transparent">hear from you</span>
           </h1>
-          <p className="mt-4 max-w-xl text-[16.5px] leading-relaxed text-slate-600">
+          <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-slate-600">
             Questions, feedback or partnership ideas — send us a message and our team will reply to your email.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
-            {ROLES.slice(0, 3).map(({ id, label, icon: Icon }) => (
-              <span key={id} className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold text-slate-700 shadow-sm ring-1 ring-inset ring-slate-200">
-                <Icon size={14} /> {label === "Recruiter" ? "Recruiters" : label === "Institute" ? "Institutes" : "Job seekers"}
-              </span>
-            ))}
-          </div>
         </div>
       </section>
 
       {/* ---------- cards ---------- */}
-      <section className="relative bg-white pb-16">
+      <section className="relative bg-white pb-3">
         <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
-          <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-8">
+          <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.18fr)_minmax(0,0.82fr)] lg:gap-6">
             {/* ---------- info card ---------- */}
-            <aside className="pay-fade relative flex flex-col overflow-hidden rounded-[28px] bg-white p-7 shadow-[0_30px_70px_-30px_rgba(15,23,42,.35)] ring-1 ring-slate-200/80 sm:p-8 lg:order-first">
+            <aside className="pay-fade relative flex flex-col overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_30px_70px_-30px_rgba(15,23,42,.35)] ring-1 ring-slate-200/80 lg:order-last">
               <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-gradient-to-br from-violet-100 to-transparent" />
               <div className="relative">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-navy to-violet-600 text-white shadow-lg shadow-violet-500/30">
-                  <IconChat size={22} />
-                </span>
-                <h2 className="mt-5 text-[23px] font-extrabold tracking-tight text-slate-900">Get in touch</h2>
-                <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy to-violet-600 text-white shadow-lg shadow-violet-500/30">
+                    <IconChat size={20} />
+                  </span>
+                  <h2 className="text-[17px] font-extrabold tracking-tight text-slate-900">Get in touch</h2>
+                </div>
+                <p className="mt-2 text-[14px] leading-relaxed text-slate-600">
                   Whether you&rsquo;re hiring, looking for your next role or partnering as an institute, we&rsquo;re here to help.
                 </p>
 
-                <ul className="mt-6 space-y-3">
+                <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <li>
-                    <a href="mailto:support@jobbay.com"
-                       className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-r from-violet-50/80 to-white p-4 transition-all hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-[0_14px_30px_-18px_rgba(124,58,237,.6)]">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-md shadow-violet-500/30"><IconMail size={18} /></span>
+                    <a href="mailto:support@jobbay.in"
+                       className="group flex h-full items-center gap-2.5 rounded-2xl border border-slate-200 bg-gradient-to-r from-violet-50/80 to-white p-2.5 transition-all hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-[0_14px_30px_-18px_rgba(124,58,237,.6)]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-md shadow-violet-500/30"><IconMail size={18} /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[11.5px] font-bold uppercase tracking-wider text-slate-400">Email us</span>
-                        <span className="block truncate text-[15px] font-semibold text-slate-900">support@jobbay.com</span>
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Email us</span>
+                        <span className="block truncate text-[13.5px] font-semibold text-slate-900 group-hover:text-violet-700">support@jobbay.in</span>
                       </span>
-                      <span aria-hidden="true" className="text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-violet-500">→</span>
                     </a>
                   </li>
                   <li>
                     <a href="https://www.jobbay.in" target="_blank" rel="noreferrer"
-                       className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-r from-emerald-50/80 to-white p-4 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_14px_30px_-18px_rgba(16,185,129,.6)]">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brandgreen to-emerald-600 text-white shadow-md shadow-emerald-500/30"><IconGlobe size={18} /></span>
+                       className="group flex h-full items-center gap-2.5 rounded-2xl border border-slate-200 bg-gradient-to-r from-emerald-50/80 to-white p-2.5 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_14px_30px_-18px_rgba(16,185,129,.6)]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brandgreen to-emerald-600 text-white shadow-md shadow-emerald-500/30"><IconGlobe size={18} /></span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[11.5px] font-bold uppercase tracking-wider text-slate-400">Website</span>
-                        <span className="block truncate text-[15px] font-semibold text-slate-900">www.jobbay.in</span>
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Website</span>
+                        <span className="block truncate text-[13.5px] font-semibold text-slate-900 group-hover:text-emerald-700">www.jobbay.in</span>
                       </span>
-                      <span aria-hidden="true" className="text-slate-300 transition-transform group-hover:translate-x-1 group-hover:text-emerald-500">→</span>
                     </a>
                   </li>
                 </ul>
               </div>
 
-              <div className="relative mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-6 lg:mt-auto">
+              <div className="relative mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-3.5 lg:mt-auto">
                 <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-gradient-to-br from-emerald-100 to-transparent" />
                 <span className="relative text-[11.5px] font-bold uppercase tracking-wider text-slate-400">What happens next</span>
-                <ol className="relative mt-4 space-y-4 border-l-2 border-dashed border-slate-200 pl-6">
+                <ol className="relative mt-2.5 space-y-2.5 border-l-2 border-dashed border-slate-200 pl-6">
                   {["Your message reaches our team inbox", "We review it carefully", "We reply to the email you give us"].map((t, i) => (
-                    <li key={t} className="relative text-[14.5px] font-medium leading-snug text-slate-700">
+                    <li key={t} className="relative text-[13.5px] font-medium leading-snug text-slate-700">
                       <span className="absolute -left-[37px] top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-brandgreen to-emerald-400 text-[11px] font-bold text-white ring-4 ring-white">{i + 1}</span>
                       {t}
                     </li>
@@ -203,19 +196,19 @@ export default function Contact() {
             </aside>
 
             {/* ---------- form ---------- */}
-            <div className="pay-fade relative order-first overflow-hidden rounded-[28px] bg-white p-6 shadow-[0_30px_70px_-30px_rgba(15,23,42,.35)] ring-1 ring-slate-200/80 sm:p-9">
+            <div className="pay-fade relative order-first overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_30px_70px_-30px_rgba(15,23,42,.35)] ring-1 ring-slate-200/80 sm:px-6 sm:py-4">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-navy via-violet-500 to-brandgreen" />
 
               {status === "sent" ? (
-                <div className="pay-fade flex h-full min-h-[480px] flex-col items-center justify-center text-center" role="status">
+                <div className="pay-fade flex h-full min-h-[420px] flex-col items-center justify-center text-center" role="status">
                   <span className="relative flex h-20 w-20 items-center justify-center">
                     <span className="absolute inset-0 animate-ping rounded-full bg-brandgreen/25" />
                     <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brandgreen to-emerald-500 text-white shadow-xl shadow-brandgreen/30">
                       <IconCheck size={36} />
                     </span>
                   </span>
-                  <h2 className="mt-6 text-[26px] font-extrabold tracking-tight text-slate-900">Message sent!</h2>
-                  <p className="mt-2 max-w-sm text-[15.5px] leading-relaxed text-slate-600">
+                  <h2 className="mt-5 text-[22px] font-extrabold tracking-tight text-slate-900">Message sent!</h2>
+                  <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-slate-600">
                     Thank you, {form.name.trim().split(" ")[0] || "there"}. Our team will reply to <span className="font-semibold text-slate-800">{form.email.trim()}</span>.
                   </p>
                   {reference && (
@@ -229,21 +222,22 @@ export default function Contact() {
                   </div>
                 </div>
               ) : (
-                <form ref={formRef} onSubmit={submit} noValidate className="relative space-y-5" aria-label="Contact form">
-                  <div>
-                    <h2 className="text-[20px] font-extrabold tracking-tight text-slate-900">Send us a message</h2>
-                    <p className="mt-1 text-[14px] text-slate-500">Fields marked <span className="text-rose-500">*</span> are required.</p>
+                <form ref={formRef} onSubmit={submit} noValidate className="relative space-y-2.5" aria-label="Contact form">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                    <h2 className="text-[17px] font-extrabold tracking-tight text-slate-900">Send us a message</h2>
+                    <p className="text-[12px] text-slate-500">Fields marked <span className="text-rose-500">*</span> are required. <span className="text-slate-400">· We only use your details to reply to this message.</span></p>
                   </div>
 
                   {/* I am a */}
-                  <fieldset>
-                    <legend className="mb-2 text-[13px] font-semibold text-slate-700">I am a</legend>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <fieldset className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <legend className="sr-only">I am a</legend>
+                    <span aria-hidden="true" className="shrink-0 text-[13px] font-semibold text-slate-700">I am a</span>
+                    <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
                       {ROLES.map(({ id, label, icon: Icon }) => {
                         const on = form.role === id;
                         return (
                           <label key={id}
-                                 className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13.5px] font-semibold ring-1 transition-all
+                                 className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-1.5 text-[13px] font-semibold ring-1 transition-all
                                    ${on ? "bg-gradient-to-r from-navy to-violet-600 text-white shadow-md ring-transparent"
                                         : "bg-white text-slate-600 ring-slate-200 hover:text-navy hover:ring-navy-200"}`}>
                             <input type="radio" name="role" value={id} checked={on} onChange={() => set("role")(id)} className="sr-only" />
@@ -254,37 +248,34 @@ export default function Contact() {
                     </div>
                   </fieldset>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <Field id="name" label="Full name" required value={form.name} onChange={set("name")} error={errors.name}
+                  <div className="grid gap-3 sm:grid-cols-6">
+                    <Field className="sm:col-span-2" id="name" label="Full name" required value={form.name} onChange={set("name")} error={errors.name}
                            autoComplete="name" maxLength={80} />
-                    <Field id="email" label="Email address" type="email" required value={form.email} onChange={set("email")}
+                    <Field className="sm:col-span-2" id="email" label="Email address" type="email" required value={form.email} onChange={set("email")}
                            error={errors.email} autoComplete="email" maxLength={255} />
-                    <Field id="phone" label="Phone (optional)" type="tel" value={form.phone} onChange={set("phone")}
+                    <Field className="sm:col-span-2" id="phone" label="Phone (optional)" type="tel" value={form.phone} onChange={set("phone")}
                            error={errors.phone} autoComplete="tel" maxLength={20} inputMode="tel" />
-                    <div className="relative">
+                    <div className="relative sm:col-span-2">
                       <select id="topic" data-field="topic" value={form.topic} onChange={set("topic")}
-                              className="peer h-[56px] w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pb-1.5 pt-5 text-[15px] text-slate-900 outline-none transition focus:border-navy focus:ring-4 focus:ring-navy/10">
+                              className="peer h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pb-0.5 pt-[15px] text-[14px] text-slate-900 outline-none transition focus:border-navy focus:ring-4 focus:ring-navy/10">
                         {TOPICS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                       </select>
-                      <label htmlFor="topic" className="pointer-events-none absolute left-4 top-2 text-[11.5px] font-semibold text-slate-500">Topic</label>
+                      <label htmlFor="topic" className="pointer-events-none absolute left-4 top-1.5 text-[11px] font-semibold text-slate-500">Topic</label>
                       <svg aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>
                     </div>
+                    <Field className="sm:col-span-4" id="subject" label="Subject" required value={form.subject} onChange={set("subject")} error={errors.subject} maxLength={120} />
                   </div>
-
-                  <Field id="subject" label="Subject" required value={form.subject} onChange={set("subject")} error={errors.subject} maxLength={120} />
 
                   <div>
                     <div className="relative">
-                      <textarea id="message" data-field="message" rows={5} placeholder=" " value={form.message} onChange={set("message")}
+                      <textarea id="message" data-field="message" rows={2} placeholder=" " value={form.message} onChange={set("message")}
                                 maxLength={MAX_MSG} aria-invalid={!!errors.message} aria-describedby="message-help"
-                                className={`peer block w-full resize-y rounded-xl border bg-white px-4 pb-3 pt-6 text-[15px] leading-relaxed text-slate-900 outline-none transition focus:ring-4
+                                className={`peer block w-full resize-y rounded-xl border bg-white px-4 pb-6 pt-5 text-[14px] leading-relaxed text-slate-900 outline-none transition focus:ring-4
                                   ${errors.message ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/10" : "border-slate-200 focus:border-navy focus:ring-navy/10"}`} />
                       <FloatLabel htmlFor="message" required>Your message</FloatLabel>
+                      <span className={`pointer-events-none absolute bottom-1.5 right-3 text-[11.5px] ${left < 100 ? "font-semibold text-amber-600" : "text-slate-400"}`}>{form.message.length}/{MAX_MSG}</span>
                     </div>
-                    <div id="message-help" className="mt-1.5 flex items-center justify-between text-[12.5px]">
-                      <span className="text-rose-600">{errors.message || ""}</span>
-                      <span className={left < 100 ? "font-semibold text-amber-600" : "text-slate-400"}>{form.message.length}/{MAX_MSG}</span>
-                    </div>
+                    <p id="message-help" className="mt-1 text-[12.5px] text-rose-600 empty:hidden">{errors.message || ""}</p>
                   </div>
 
                   {/* honeypot — hidden from people, tempting for bots */}
@@ -293,40 +284,41 @@ export default function Contact() {
                     <input id="website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
                   </div>
 
-                  {/* quick check */}
-                  <div className={`flex flex-wrap items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 sm:p-4 ${errors.captcha ? "ring-rose-300" : "ring-slate-200"}`}>
+                  {/* quick check + send, one row */}
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+                  <div className={`flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-2xl bg-slate-50 p-2 ring-1 sm:flex-nowrap sm:px-3 ${errors.captcha ? "ring-rose-300" : "ring-slate-200"}`}>
                     <span className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-700">
                       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-navy ring-1 ring-slate-200"><IconSparkle size={15} /></span>
                       Quick check
                     </span>
-                    <span className="flex items-center gap-1.5 text-[18px] font-extrabold tabular-nums text-slate-900" aria-live="polite">
+                    <span className="flex items-center gap-1.5 text-[16px] font-extrabold tabular-nums text-slate-900" aria-live="polite">
                       {challenge?.op ? (<>
                         <Tile>{challenge.a}</Tile><span className="text-slate-400">{challenge.op}</span><Tile>{challenge.b}</Tile><span className="text-slate-400">=</span>
                       </>) : <span className="text-[13px] font-medium text-slate-500">{challenge?.question || "Loading…"}</span>}
                     </span>
                     <input data-field="captcha" inputMode="numeric" aria-label="Answer to the quick check" value={form.captcha_answer}
                            onChange={(e) => set("captcha_answer")(e.target.value.replace(/\D/g, "").slice(0, 2))}
-                           className="h-10 w-16 rounded-xl border border-slate-200 bg-white text-center text-[17px] font-bold text-slate-900 outline-none focus:border-navy focus:ring-4 focus:ring-navy/10" />
+                           className="h-9 w-14 rounded-xl border border-slate-200 bg-white text-center text-[15px] font-bold text-slate-900 outline-none focus:border-navy focus:ring-4 focus:ring-navy/10" />
                     <button type="button" onClick={loadCaptcha} aria-label="Get a new question"
-                            className="ml-auto flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 ring-1 ring-slate-200 transition hover:bg-white hover:text-navy">
+                            className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 ring-1 ring-slate-200 transition hover:bg-white hover:text-navy">
                       <span key={spin} className="inline-flex animate-[spin_0.6s_ease-out_1]"><IconRefresh size={16} /></span>
                     </button>
-                    {errors.captcha && <p className="w-full text-[12.5px] text-rose-600">{errors.captcha}</p>}
                   </div>
 
-                  {serverError && (
-                    <div role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-[14px] text-rose-700 ring-1 ring-rose-200">{serverError}</div>
-                  )}
-
                   <button type="submit" disabled={status === "sending"}
-                          className="group relative flex h-[54px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-navy via-violet-600 to-navy bg-[length:200%_100%] text-[15.5px] font-bold text-white shadow-[0_18px_36px_-16px_rgba(79,70,229,.8)] transition-all duration-500 hover:bg-[position:100%_0] hover:shadow-[0_22px_40px_-14px_rgba(79,70,229,.9)] disabled:cursor-wait disabled:opacity-80">
+                          className="group relative flex h-12 w-full shrink-0 items-center justify-center gap-2 sm:h-auto sm:w-auto sm:px-7 overflow-hidden rounded-xl bg-gradient-to-r from-navy via-violet-600 to-navy bg-[length:200%_100%] text-[14.5px] font-bold text-white shadow-[0_18px_36px_-16px_rgba(79,70,229,.8)] transition-all duration-500 hover:bg-[position:100%_0] hover:shadow-[0_22px_40px_-14px_rgba(79,70,229,.9)] disabled:cursor-wait disabled:opacity-80">
                     {status === "sending" ? (
                       <><span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Sending…</>
                     ) : (
                       <>Send message <span className="transition-transform group-hover:translate-x-1"><IconSend size={17} /></span></>
                     )}
                   </button>
-                  <p className="text-center text-[12.5px] text-slate-400">We only use your details to reply to this message.</p>
+                  </div>
+                  {errors.captcha && <p className="-mt-1 text-[12.5px] text-rose-600">{errors.captcha}</p>}
+
+                  {serverError && (
+                    <div role="alert" className="rounded-xl bg-rose-50 px-4 py-2.5 text-[13.5px] text-rose-700 ring-1 ring-rose-200">{serverError}</div>
+                  )}
                 </form>
               )}
             </div>
@@ -334,7 +326,7 @@ export default function Contact() {
         </div>
       </section>
 
-      <footer className="border-t border-slate-100 bg-white py-8 text-center text-xs text-slate-400">
+      <footer className="border-t border-slate-100 bg-white py-3 text-center text-xs text-slate-400">
         <Link to="/" className="font-medium text-navy hover:underline">← Back to home</Link>
       </footer>
     </div>
@@ -343,28 +335,28 @@ export default function Contact() {
 
 function Tile({ children }) {
   return (
-    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-navy shadow-sm ring-1 ring-slate-200">{children}</span>
+    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-navy shadow-sm ring-1 ring-slate-200">{children}</span>
   );
 }
 
 function FloatLabel({ htmlFor, required, children }) {
   return (
     <label htmlFor={htmlFor}
-           className="pointer-events-none absolute left-4 top-2 text-[11.5px] font-semibold text-slate-500 transition-all
-                      peer-placeholder-shown:top-4 peer-placeholder-shown:text-[15px] peer-placeholder-shown:font-normal peer-placeholder-shown:text-slate-400
-                      peer-focus:top-2 peer-focus:text-[11.5px] peer-focus:font-semibold peer-focus:text-navy">
+           className="pointer-events-none absolute left-4 top-1.5 text-[11px] font-semibold text-slate-500 transition-all
+                      peer-placeholder-shown:top-[11px] peer-placeholder-shown:text-[14px] peer-placeholder-shown:font-normal peer-placeholder-shown:text-slate-400
+                      peer-focus:top-1.5 peer-focus:text-[11px] peer-focus:font-semibold peer-focus:text-navy">
       {children}{required && <span className="text-rose-500"> *</span>}
     </label>
   );
 }
 
-function Field({ id, label, required, error, type = "text", ...rest }) {
+function Field({ id, label, required, error, type = "text", className = "", ...rest }) {
   return (
-    <div>
+    <div className={className}>
       <div className="relative">
         <input id={id} data-field={id} type={type} placeholder=" " aria-invalid={!!error}
                aria-describedby={error ? `${id}-err` : undefined} {...rest}
-               className={`peer h-[56px] w-full rounded-xl border bg-white px-4 pb-1.5 pt-5 text-[15px] text-slate-900 outline-none transition focus:ring-4
+               className={`peer h-11 w-full rounded-xl border bg-white px-4 pb-0.5 pt-[15px] text-[14px] text-slate-900 outline-none transition focus:ring-4
                  ${error ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/10" : "border-slate-200 focus:border-navy focus:ring-navy/10"}`} />
         <FloatLabel htmlFor={id} required={required}>{label}</FloatLabel>
       </div>

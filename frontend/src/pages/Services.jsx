@@ -89,6 +89,17 @@ function ServicePager() {
   );
 }
 
+/* "Join Us" sits right after the last words of the text, on the same line,
+   so it adds no height and the box keeps its size. */
+function JoinUs({ to }) {
+  return (
+    <Link to={to}
+          className="group ml-2 inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-navy to-violet-600 px-3 align-middle text-[12px] font-semibold leading-none text-white shadow-[0_6px_14px_-6px_rgba(79,70,229,.8)] transition-all hover:-translate-y-px hover:shadow-[0_8px_18px_-6px_rgba(79,70,229,.9)]">
+      Join Us <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+    </Link>
+  );
+}
+
 function HeroBackdrop() {
   return (
     <>
@@ -100,7 +111,7 @@ function HeroBackdrop() {
   );
 }
 
-function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt, imagePos = "center", children, cta }) {
+function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt, imagePos = "center", joinTo, children, cta }) {
   // Which topic is open when a page has several (Enterprise: Resume Search /
   // Job Posting / Ads). All panels stay in the page; only one is shown.
   const [active, setActive] = useState(0);
@@ -154,14 +165,14 @@ function ServiceShell({ eyebrow, title, lede = [], blocks = [], image, imageAlt,
                       <div key={t} role="tabpanel" id={`svc-panel-${i}`} aria-labelledby={`svc-tab-${i}`} aria-hidden={i !== active}
                            className={`self-center pt-2.5 [grid-area:1/1] transition-all duration-500
                              ${i === active ? "translate-y-0 opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0"}`}>
-                        <p className="border-l-2 border-navy-100 pl-4 text-[14px] leading-[1.65] text-slate-700">{body}</p>
+                        <p className="border-l-2 border-navy-100 pl-4 text-[14px] leading-[1.65] text-slate-700">{body}{joinTo && <JoinUs to={joinTo} />}</p>
                       </div>
                     ))}
                     {lede.length > 0 && (
                       <div className="self-center pt-2.5 [grid-area:1/1]">
                         {lede.map((p, i) => (
                           <p key={i} className="border-l-2 border-navy-100 pl-4 text-[14px] leading-[1.65] text-slate-700">
-                            {p}
+                            {p}{joinTo && i === lede.length - 1 && <JoinUs to={joinTo} />}
                           </p>
                         ))}
                       </div>
@@ -385,6 +396,7 @@ export function RecruitmentServices() {
       eyebrow="Enterprise Services"
       title="Enterprise Services"
       image={imgEnterprise}
+      joinTo="/register/enterprise"
       imagePos="40% 50%"
       imageAlt="A recruiter posting a new job and reviewing candidate profiles on JobBay"
       blocks={[
@@ -408,6 +420,7 @@ export function JobSearchService() {
       eyebrow="Job Seekers Services"
       title="Job Seekers"
       image={imgJobseeker}
+      joinTo="/register/jobseeker"
       imageAlt="Skilled professionals in electrical, electronics, manufacturing, automotive and healthcare roles checking jobs on their devices"
       blocks={[
         { icon: IconDoc, title: "Build Resume",
@@ -428,6 +441,7 @@ export function InstituteServices() {
       eyebrow="Institute Services"
       title="Institutional Services"
       image={imgInstitute}
+      joinTo="/register/institute"
       imageAlt="An institute placement cell and JobBay signing a campus placement partnership"
       lede={[
         "Jobbay.in partners with educational and skill-development institutes to bridge the gap between academic learning and industry employment opportunities. The platform enables institutes to showcase their courses, skills training and achievements in alignment with evolving industry requirements. Through institute promotion and targeted advertising, Jobbay helps institutions increase their visibility and reach aspiring students across geographies. By transforming student achievements and certifications into professional resumes and showcasing them to enterprises, Jobbay supports placement opportunities and strengthens institutional credibility. Partnering with Jobbay provides institutes with an opportunity to enhance student employability, improve enrolment appeal and build stronger connections with the corporate hiring ecosystem.",

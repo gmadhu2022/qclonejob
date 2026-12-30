@@ -8,7 +8,7 @@ const PAGES = [
   ["/services/recruitment", "Services › Enterprise"],
   ["/services/institute", "Services › Institute"],
   ["/services/promotions", "Services › Promotions"],
-  ["/contact", "Contact us"],
+  ["/contact", "Write to us (contact)"],
   ["/login", "Login"],
   ["/register", "Register (choose account type)"],
   ["/register/jobseeker", "Register › Job seeker"],

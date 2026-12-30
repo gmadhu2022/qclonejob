@@ -46,12 +46,12 @@ export default function SiteHeader({ sub }) {
           <TopLink to="/about" active={pathname === "/about"}>About us</TopLink>
           <NavMenu label="Services" items={SERVICES} active={onServices} />
           <NavMenu label="Login" items={LOGINS} active={pathname.startsWith("/login")} />
-          <TopLink to="/contact" active={pathname === "/contact"}>Contact us</TopLink>
+          <TopLink to="/contact" active={pathname === "/contact"}>Write to us</TopLink>
           <Link to="/register"
                 className={`ml-1 rounded-lg px-4 py-2 text-sm font-semibold transition-all
                   ${pathname.startsWith("/register")
-                    ? "border-2 border-navy bg-white text-navy"
-                    : "bg-navy text-white hover:-translate-y-0.5 hover:shadow-cardhover"}`}>
+                    ? "bg-navy-50 text-navy ring-2 ring-inset ring-navy hover:bg-navy hover:text-white"
+                    : "bg-white text-navy ring-1 ring-inset ring-navy/30 hover:bg-navy hover:text-white hover:ring-navy hover:shadow-cardhover"}`}>
             Register
           </Link>
         </nav>
@@ -71,7 +71,7 @@ export default function SiteHeader({ sub }) {
       </div>
       {mobileOpen && (
         <nav className="border-t border-slate-100 bg-white px-4 pb-4 pt-2 md:hidden" aria-label="Main">
-          {[["/about", "About us"], ...SERVICES.map((x) => [x.to, x.label]), ...LOGINS.map((x) => [x.to, `${x.label} login`]), ["/contact", "Contact us"]].map(([to, label]) => (
+          {[["/about", "About us"], ...SERVICES.map((x) => [x.to, x.label]), ...LOGINS.map((x) => [x.to, `${x.label} login`]), ["/contact", "Write to us"]].map(([to, label]) => (
             <Link key={to} to={to} className="block rounded-lg px-3 py-2.5 text-[15px] font-medium text-slate-700 hover:bg-slate-50 hover:text-navy">{label}</Link>
           ))}
         </nav>
